@@ -13,8 +13,12 @@
       "destination": "https://cost-calculator-eight-nu.vercel.app/cost-calculator/:path*"
     },
     {
+      "source": "/api/billing/:path*",
+      "destination": "https://cost-calculator-eight-nu.vercel.app/api/billing/:path*"
+    },
+    {
       "source": "/api/:path*",
-      "destination": "https://siljang.vercel.app/api/:path*"
+      "destination": "https://api-seven-theta-49.vercel.app/api/:path*"
     },
     {
       "source": "/admin",
