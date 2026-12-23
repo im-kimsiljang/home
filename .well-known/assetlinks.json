@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kimsiljang.cal",
+      "sha256_cert_fingerprints": [
+        "69:D8:6E:59:C5:E4:2A:1E:54:D0:15:EF:7A:8B:4E:5D:A0:22:2B:4B:8F:B5:6E:CD:88:61:40:A7:D9:8A:3B:4E"
+      ]
+    }
+  }
+]
