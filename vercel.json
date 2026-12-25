@@ -21,6 +21,18 @@
       "destination": "https://cost-calculator-eight-nu.vercel.app/api/admin/:path*"
     },
     {
+      "source": "/price",
+      "destination": "https://v02-public.vercel.app/price/"
+    },
+    {
+      "source": "/price/",
+      "destination": "https://v02-public.vercel.app/price/"
+    },
+    {
+      "source": "/price/:path*",
+      "destination": "https://v02-public.vercel.app/price/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api-seven-theta-49.vercel.app/api/:path*"
     },
