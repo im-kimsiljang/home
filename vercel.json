@@ -33,6 +33,18 @@
       "destination": "https://v02-public.vercel.app/price/:path*"
     },
     {
+      "source": "/api/prices",
+      "destination": "https://v02-public.vercel.app/api/prices"
+    },
+    {
+      "source": "/api/watch",
+      "destination": "https://v02-public.vercel.app/api/watch"
+    },
+    {
+      "source": "/api/subscribe",
+      "destination": "https://v02-public.vercel.app/api/subscribe"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api-seven-theta-49.vercel.app/api/:path*"
     },
