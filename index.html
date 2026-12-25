@@ -96,6 +96,9 @@
   .featured-name { font-size: 19px; font-weight: 800; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
   .featured-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
   .featured-arrow { color: var(--ink-mute); font-size: 22px; flex-shrink: 0; }
+  .featured-card + .featured-card { margin-top: 14px; }
+  .featured-name { flex-wrap: wrap; row-gap: 4px; }
+  .featured-title { white-space: nowrap; }
   .featured-sub {
     margin-top: 10px; padding-top: 10px;
     border-top: 1px solid var(--rule);
@@ -215,6 +218,15 @@
     </div>
     <div class="featured-arrow">→</div>
   </a>
+  <a class="featured-card" href="/price/intro">
+    <div class="featured-icon"><img src="/icons/emoji/shopping-cart.svg?v=1" alt="쇼핑카트" width="36" height="36" loading="lazy"></div>
+    <div class="featured-body">
+      <div class="featured-name"><span class="featured-title">식자재 가격 알림</span> <span class="badge badge-agent">Agent</span> <span class="badge badge-soon">1월 오픈</span></div>
+      <div class="featured-desc">찜한 식자재가 원하는 가격이 되면 바로 알려드려요</div>
+      <div class="featured-sub">양파·대파·삼겹살 값, 매일 들여다볼 시간 없으시죠?<br>가락시장 시세 기준으로 쌀 때 알려드려요.</div>
+    </div>
+    <div class="featured-arrow">→</div>
+  </a>
 </div>
 
 <div class="section">
@@ -246,13 +258,6 @@
       <div class="product-body">
         <div class="product-name">정책 자금 챙기미 <span class="badge badge-agent">Agent</span></div>
         <div class="product-desc">소상공인 정책 자금·지원금 소식을 알려드려요</div>
-      </div>
-    </div>
-    <div class="product-card" style="cursor:default;opacity:0.7;">
-      <div class="product-icon" style="background:#fffbeb;"><img src="/icons/emoji/shopping-cart.svg?v=1" alt="쇼핑카트" width="30" height="30" loading="lazy"></div>
-      <div class="product-body">
-        <div class="product-name">식자재 가격 맞춤 알리미 <span class="badge badge-agent">Agent</span></div>
-        <div class="product-desc">찜한 식자재가 원하는 가격이 되면 바로 알려드려요</div>
       </div>
     </div>
     <div class="product-card" style="cursor:default;opacity:0.7;">
