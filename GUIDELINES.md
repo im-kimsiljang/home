@@ -32,7 +32,7 @@
 2. **기획**: 자료조사/템플릿 만들기 (로컬에만, 푸시 ❌)
 3. **디자인**: 김실장 브랜드 가드레일 따름 (`shared/design-system.css` 예정)
 4. **개발**: PWA 3종 세트 + 앱 본체
-5. **GitHub 레포 생성**: `gh repo create im-kimsiljang/앱이름 --public --source=. --push`
+5. **GitHub 레포 생성 (비공개)**: `gh repo create im-kimsiljang/앱이름 --private --source=. --push` — 레포는 항상 비공개로 만듭니다. Vercel은 비공개 레포도 Import 가능 (안 보이면 GitHub App 권한에서 해당 레포 허용)
 6. **Vercel 프로젝트 생성**: `im-kimsiljang/앱이름` 연결
 7. **`Home/vercel.json` rewrites 추가** (필요시):
    ```json
