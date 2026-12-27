@@ -6,6 +6,7 @@
 //   import { mountLogin } from '/common/login.js?v=1';
 //   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, signInWithCustomToken }, toast });
 //   login.open();           // 로그인 창 열기
+//   login.account({ note }); // 로그인한 뒤 '내 계정' 창 (이름·로그인 방법·로그아웃). note 는 앱마다 덧붙일 안내 한 줄
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
 //
 // 가입: 처음 만들어진 계정이면 '김실장 가입하기' 창(약관 동의 버튼 하나)을 띄운다. 동의는 서버(/api/auth/consent)에
@@ -39,6 +40,16 @@ const CSS = `
 .ksjl-no{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:#9ca3af;font-size:14px;cursor:pointer}
 .ksjl-agree{margin:4px 0 0;font-size:14px;color:#4b5563;line-height:1.6;text-align:center}
 .ksjl-agree a{color:#2563eb}
+.ksjl-me{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:14px;background:#f5f6fa}
+.ksjl-ava{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#3b5fff;color:#fff;font-size:18px;font-weight:700}
+.ksjl-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ksjl-who{min-width:0;flex:1}
+.ksjl-who b,.ksjl-who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksjl-who b{font-size:16px}
+.ksjl-who span{font-size:13px;color:#6b7280;margin-top:2px}
+.ksjl p.ksjl-note{margin:14px 0 0}
+.ksjl-out{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:#e63946;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.ksjl-out:disabled{opacity:.6}
 `;
 
 const G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
@@ -176,5 +187,55 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
   }
   if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged((u) => { if (u) checkSignup(u); });
 
-  return { open, close, google, kakao };
+  // ── 내 계정 (로그인한 뒤: 이름·로그인 방법·로그아웃) ──
+  let accountOpen = false;
+  function account({ note = '' } = {}) {
+    const user = auth && auth.currentUser;
+    if (!user) { open(); return; }
+    if (accountOpen) return;
+    accountOpen = true;
+    build();
+    const name = user.displayName || user.email || '내 계정';
+    let how = ''; try { how = localStorage.getItem(LAST_KEY) || ''; } catch (_) {}
+    if (!LABEL[how]) how = (user.providerData || []).some((p) => p && p.providerId === 'google.com') ? 'google' : '';
+    const st = document.createElement('div');
+    st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '내 계정');
+    st.innerHTML = `
+      <button class="ksjl-x" type="button" aria-label="닫기">✕</button>
+      <h3>내 계정</h3>
+      <div class="ksjl-me"><div class="ksjl-ava"></div><div class="ksjl-who"><b></b><span></span></div></div>
+      <p class="ksjl-note"></p>
+      <button class="ksjl-out" type="button">로그아웃</button>`;
+    // 이름·이메일은 사용자가 정한 값이라 textContent 로만 넣는다
+    const ava = st.querySelector('.ksjl-ava'); ava.textContent = [...name][0] || '';
+    if (user.photoURL) {
+      const img = document.createElement('img');
+      img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = user.photoURL;
+      ava.append(img);
+    }
+    st.querySelector('.ksjl-who b').textContent = name;
+    const sub = [name === user.email ? '' : user.email, LABEL[how] ? LABEL[how] + '로 로그인' : ''].filter(Boolean).join(' · ');
+    st.querySelector('.ksjl-who span').textContent = sub || '로그인되어 있어요';
+    const nt = st.querySelector('.ksjl-note'); nt.textContent = note; nt.hidden = !note;
+    document.body.append(st);
+    bg.hidden = false;
+    requestAnimationFrame(() => { bg.classList.add('on'); st.classList.add('on'); });
+    const done = () => {
+      if (!accountOpen) return;
+      accountOpen = false;
+      bg.removeEventListener('click', done);
+      bg.classList.remove('on'); st.classList.remove('on');
+      setTimeout(() => { st.remove(); if (!document.querySelector('.ksjl.on')) bg.hidden = true; }, 250);
+    };
+    bg.addEventListener('click', done);
+    st.querySelector('.ksjl-x').addEventListener('click', done);
+    const out = st.querySelector('.ksjl-out');
+    out.addEventListener('click', async () => {
+      out.disabled = true;
+      try { await auth.signOut(); done(); toast('로그아웃했어요'); }
+      catch (_) { out.disabled = false; toast('로그아웃하지 못했어요. 다시 시도해 주세요.'); }
+    });
+  }
+
+  return { open, close, google, kakao, account };
 }
