@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-491LX0XP5E"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-491LX0XP5E');
+</script>
+<title>사장님 커뮤니티 - 김실장</title>
+<meta name="description" content="식당·카페 사장님들이 원가, 알바, 식자재 가격 이야기를 나누는 김실장 커뮤니티예요.">
+<meta name="theme-color" content="#3b5fff">
+<link rel="canonical" href="https://www.kimsiljang.com/community/">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=9">
+<meta property="og:type" content="website">
+<meta property="og:title" content="사장님 커뮤니티 - 김실장">
+<meta property="og:description" content="식당·카페 사장님들이 원가, 알바, 식자재 가격 이야기를 나누는 곳이에요.">
+<meta property="og:url" content="https://www.kimsiljang.com/community/">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  body{margin:0;background:#f5f6fa;color:#1a1a2e;font:16px/1.6 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+  .top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #eaecf2}
+  .top-in{max-width:480px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+  .top a.brand{color:#1a1a2e;text-decoration:none;font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
+  .top a.brand svg{width:20px;height:20px;color:#9096a8}
+  main{max-width:480px;margin:0 auto;padding:20px 16px 110px;min-height:60vh}
+  .lead{font-size:14px;color:#4a4a6a;margin:-8px 0 16px}
+  footer{text-align:center;color:#6b7280;font-size:13px;padding:20px 16px 40px;line-height:1.9}
+  footer a{color:#4a4a6a;text-decoration:none}
+  .footer-sep{margin:0 6px;color:#c5c9d6}
+  #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(26,26,46,.92);color:#fff;font-size:14px;padding:11px 18px;border-radius:999px;
+    max-width:calc(100% - 48px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9500;text-align:center}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <a class="brand" href="/" aria-label="김실장 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>김실장</a>
+  <div id="ksjBar"></div>
+</div></div>
+
+<main>
+  <div id="cmBox"></div>
+  <noscript>커뮤니티를 보려면 자바스크립트를 켜 주세요.</noscript>
+</main>
+
+<footer>
+  <div data-ks-services="home" data-ks-sep="·"><a href="/cal/intro">원가 계산기</a><span class="footer-sep">·</span><a href="/price/intro">식자재 가격 알림</a><span class="footer-sep">·</span><a href="/alba/intro">알바 관리</a></div>
+  <div><a href="/terms/">이용약관</a><span class="footer-sep">·</span><a href="/privacy/">개인정보처리방침</a></div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+  import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, OAuthProvider, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+  import { mountLogin } from '/common/login.js?v=6';
+  import { mountAccountBar } from '/common/account-bar.js?v=1';
+  import { mountCommunity } from '/common/community.js?v=1';
+
+  let toastTimer;
+  function toast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  const fbApp = initializeApp({
+    apiKey: 'AIzaSyA8hMB55pwsCv_pd8iWBO5LufFUTgV8xgg',
+    authDomain: 'kimsiljang-1e06d.firebaseapp.com',
+    projectId: 'kimsiljang-1e06d',
+    storageBucket: 'kimsiljang-1e06d.firebasestorage.app',
+    messagingSenderId: '807371329888',
+    appId: '1:807371329888:web:827134a259e0dbedeb0e05',
+  });
+  const fbAuth = getAuth(fbApp);
+  getRedirectResult(fbAuth).catch(() => {});
+
+  const ksjLogin = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, OAuthProvider, signInWithCustomToken }, toast });
+  mountAccountBar(document.getElementById('ksjBar'), { auth: fbAuth, login: ksjLogin });
+
+  // 홈은 전체 글. 주소에 ?tab=alba 처럼 붙이면 그 탭으로 연다 (서비스에서 넘어올 때)
+  const cm = mountCommunity(document.getElementById('cmBox'), { app: fbApp, auth: fbAuth, svc: 'all', login: ksjLogin, toast, fabBottom: 24 });
+  const want = new URLSearchParams(location.search).get('tab');
+  if (['cal', 'alba', 'price', 'free'].includes(want)) cm.setTab(want);
+  cm.refresh();
+</script>
+<script src="/common/footer.js" defer></script>
+</body>
+</html>
