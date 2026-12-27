@@ -37,10 +37,23 @@
     max-width:calc(100% - 48px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9500;text-align:center}
   #toast.show{opacity:1}
 </style>
+<script>
+// 왼쪽 위 화살표: 김실장 안의 다른 화면(각 서비스의 커뮤니티 등)에서 왔으면 그 화면으로 돌아간다.
+// 바로 들어온 경우(검색·링크)에만 김실장 홈으로 간다.
+function ksjBack() {
+  try {
+    if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+      history.back();
+      return false;
+    }
+  } catch (_) {}
+  return true;
+}
+</script>
 </head>
 <body>
 <div class="top"><div class="top-in">
-  <a class="brand" href="/" aria-label="김실장 홈으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>김실장</a>
+  <a class="brand" href="/" aria-label="이전 화면으로" onclick="return ksjBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>김실장</a>
   <div id="ksjBar"></div>
 </div></div>
 
