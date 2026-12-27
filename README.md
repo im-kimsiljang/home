@@ -14,7 +14,7 @@
 | 레포 | 역할 | URL |
 |------|------|-----|
 | `home` (이 레포) | 메인 인덱스 + 가드레일 | `kimsiljang.com/` |
-| `cost-calculator` | 메뉴 원가 계산기 (2026.04) | `kimsiljang.com/cost-calculator/` |
+| `cost-calculator` | 원가계산기 (2026.04) | `kimsiljang.com/cost-calculator/` |
 
 ## 새 앱 추가하려면?
 

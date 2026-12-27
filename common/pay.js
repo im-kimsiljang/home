@@ -1,5 +1,5 @@
 // 김실장 공통 결제 안내 — 유료(프리미엄) 결제 창의 모양과 문구를 서비스마다 똑같이 맞춘다.
-// 모양의 기준은 원가 계산기(cost-calculator/index.html 의 #premium-sheet, .premium-*)다. 그쪽을 바꾸면 여기도 같이 바꾼다.
+// 모양의 기준은 원가계산기(cost-calculator/index.html 의 #premium-sheet, .premium-*)다. 그쪽을 바꾸면 여기도 같이 바꾼다.
 //
 // 쓰는 법 (module 스크립트 안):
 //   import { payOfferHTML, payWon, payAmount, payPeriodOf } from '/common/pay.js?v=2';
