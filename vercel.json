@@ -29,6 +29,10 @@
       "destination": "https://v02-public.vercel.app/price/"
     },
     {
+      "source": "/price/:path*/",
+      "destination": "https://v02-public.vercel.app/price/:path*/"
+    },
+    {
       "source": "/price/:path*",
       "destination": "https://v02-public.vercel.app/price/:path*"
     },
