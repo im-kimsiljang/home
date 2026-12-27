@@ -5,7 +5,7 @@
 // 쓰는 법: import { startKakaoLogin } from '/common/kakao-talk.js?v=1';  startKakaoLogin(location.pathname + location.search);
 // 카카오 JavaScript 키는 공개 키다 (카카오 개발자 콘솔 → 앱 키 → JavaScript 키, 플랫폼 Web 에 www.kimsiljang.com 등록 필요).
 
-const KAKAO_JS_KEY = '';
+const KAKAO_JS_KEY = '8d0ac8e1ceae80170d7371b7a9ec2cf2';
 const SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.3/kakao.min.js';
 const SDK_SRI = 'sha384-oroumrnFVE0xtgqyDZJARgERibXg2C28380uaUZz2kHDS5CR7tu20eGiOU6GkTpy';
 
