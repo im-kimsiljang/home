@@ -1,0 +1,121 @@
+// 김실장 공통 로그인 창 — 알바 관리·식자재 가격 알림 등 www.kimsiljang.com 아래 앱이 같이 쓴다.
+// Google(Firebase 팝업) + 카카오(김실장 서버 /api/auth/kakao 가 Firebase 로그인 표를 만들어 줌).
+// 같은 Firebase 프로젝트(kimsiljang-1e06d)라 어느 앱에서 로그인해도 같은 계정이다.
+//
+// 쓰는 법 (module 스크립트 안):
+//   import { mountLogin } from '/common/login.js?v=1';
+//   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, signInWithCustomToken }, toast });
+//   login.open();           // 로그인 창 열기
+// 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
+
+const LAST_KEY = 'ksj-last-login';
+const KAKAO_LOGIN_ENABLED = true;
+const LABEL = { google: 'Google', kakao: '카카오' };
+
+const CSS = `
+.ksjl-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9998;opacity:0;transition:opacity .2s}
+.ksjl-bg.on{opacity:1}
+.ksjl{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;z-index:9999;
+  padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12);transition:transform .25s ease;
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111827;word-break:keep-all}
+.ksjl.on{transform:translate(-50%,0)}
+.ksjl-x{position:absolute;right:14px;top:12px;background:none;border:0;font-size:22px;color:#6b7280;cursor:pointer;padding:6px}
+.ksjl h3{margin:6px 0 6px;font-size:19px;text-align:center}
+.ksjl p{margin:0 0 18px;font-size:13.5px;color:#6b7280;text-align:center;line-height:1.55}
+.ksjl-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:15px;border-radius:12px;
+  font-size:15px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#111827}
+.ksjl-btn svg{width:20px;height:20px;flex-shrink:0}
+.ksjl-btn.kakao{background:#FEE500;border-color:#FEE500;color:rgba(0,0,0,.85)}
+.ksjl-btn[hidden]{display:none}
+.ksjl-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;border-radius:999px;padding:3px 8px;display:none}
+.ksjl-btn.last .ksjl-badge{display:inline-block}
+.ksjl-legal{margin-top:16px;font-size:12px;color:#9ca3af;text-align:center;line-height:1.6}
+.ksjl-legal a{color:#6b7280}
+`;
+
+const G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+const K_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.77c0 2.77 1.86 5.2 4.66 6.57l-.95 3.5c-.08.3.26.54.52.37l4.17-2.77c.53.07 1.06.1 1.6.1 5.52 0 10-3.48 10-7.77S17.52 3 12 3z"/></svg>';
+
+export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '김실장 로그인', onLogin } = {}) {
+  const fb = firebase || {};
+  let root = null, bg = null;
+
+  function build() {
+    if (root) return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    bg = document.createElement('div'); bg.className = 'ksjl-bg'; bg.hidden = true;
+    root = document.createElement('div'); root.className = 'ksjl'; root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
+    root.innerHTML = `
+      <button class="ksjl-x" type="button" aria-label="닫기">✕</button>
+      <h3></h3>
+      <p>김실장 원가 계산기·알바 관리·식자재 가격 알림을 한 계정으로 써요.<br>이미 쓰고 계셨다면 <b>처음 가입한 방법</b>으로 로그인해 주세요.</p>
+      <button class="ksjl-btn" type="button" data-login="google">${G_SVG}Google 계정으로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+      <button class="ksjl-btn kakao" type="button" data-login="kakao" ${KAKAO_LOGIN_ENABLED ? '' : 'hidden'}>${K_SVG}카카오로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+      <div class="ksjl-legal">로그인 시 <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보처리방침</a>에 동의하는 것으로 간주돼요.</div>`;
+    root.querySelector('h3').textContent = title;
+    document.body.append(bg, root);
+    bg.addEventListener('click', close);
+    root.querySelector('.ksjl-x').addEventListener('click', close);
+    root.querySelector('[data-login="google"]').addEventListener('click', google);
+    root.querySelector('[data-login="kakao"]').addEventListener('click', kakao);
+  }
+
+  function open() {
+    build();
+    let last = ''; try { last = localStorage.getItem(LAST_KEY) || ''; } catch (_) {}
+    root.querySelectorAll('[data-login]').forEach((b) => b.classList.toggle('last', b.dataset.login === last));
+    bg.hidden = false; root.hidden = false;
+    requestAnimationFrame(() => { bg.classList.add('on'); root.classList.add('on'); });
+  }
+  function close() {
+    if (!root) return;
+    bg.classList.remove('on'); root.classList.remove('on');
+    setTimeout(() => { bg.hidden = true; root.hidden = true; }, 250);
+  }
+  function remember(method) { try { localStorage.setItem(LAST_KEY, method); } catch (_) {} }
+
+  async function google() {
+    const provider = new fb.GoogleAuthProvider();
+    try {
+      const r = await fb.signInWithPopup(auth, provider);
+      remember('google'); close(); onLogin && onLogin(r.user, 'google');
+    } catch (e) {
+      const code = (e && e.code) || '';
+      if (/popup-blocked|operation-not-supported/i.test(code) && fb.signInWithRedirect) {
+        remember('google');
+        try { await fb.signInWithRedirect(auth, provider); } catch (_) {}
+      } else if (/account-exists-with-different-credential/.test(code)) {
+        toast('같은 이메일로 가입한 다른 로그인 방법이 있어요. 처음 가입한 방법으로 로그인해 주세요.');
+      } else if (!/popup-closed|cancelled-popup/.test(code)) {
+        toast('로그인하지 못했어요. 다시 시도해 주세요.' + (code ? `\n(${code})` : ''));
+      }
+    }
+  }
+
+  function kakao() {
+    close();
+    location.href = '/api/auth/kakao?return=' + encodeURIComponent(location.pathname + location.search);
+  }
+
+  // 카카오에서 돌아왔을 때: /앱/#kakao_token=… → 그 표로 Firebase 로그인
+  async function finishKakao() {
+    const h = location.hash || '';
+    if (!/^#kakao_(token|error)=/.test(h)) return;
+    const params = new URLSearchParams(h.slice(1));
+    history.replaceState(null, '', location.pathname + location.search);
+    const err = params.get('kakao_error');
+    if (err) { if (err !== 'cancelled') toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + `\n(${err})`); return; }
+    const token = params.get('kakao_token');
+    if (!token || !fb.signInWithCustomToken) return;
+    try {
+      const r = await fb.signInWithCustomToken(auth, token);
+      remember('kakao'); onLogin && onLogin(r.user, 'kakao');
+      toast('카카오로 로그인했어요');
+    } catch (e) {
+      toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + (e && e.code ? `\n(${e.code})` : ''));
+    }
+  }
+  setTimeout(finishKakao, 0);
+
+  return { open, close, google, kakao };
+}
