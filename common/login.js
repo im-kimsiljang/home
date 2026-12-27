@@ -7,7 +7,9 @@
 //   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, OAuthProvider, signInWithCustomToken }, toast });
 //   (OAuthProvider 를 넘기면 Apple 버튼도 보인다)
 //   login.open();           // 로그인 창 열기
-//   login.account({ note }); // 로그인한 뒤 '내 계정' 창 (이름·로그인 방법·로그아웃). note 는 앱마다 덧붙일 안내 한 줄
+//   login.account();         // 로그인한 뒤 '계정' 창 (이름·이메일·로그인 방법·가게·로그아웃)
+//   login.logout();          // 원가 계산기와 같은 확인 창을 띄우고 로그아웃
+// 모양의 기준은 원가 계산기(cost-calculator/index.html 의 #login-sheet, #account-sheet, .signup-consent)다. 그쪽을 바꾸면 여기 CSS 도 같이 바꾼다.
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
 //
 // 가입: 처음 만들어진 계정이면 '김실장 가입하기' 창(약관 동의 버튼 하나)을 띄운다. 동의는 서버(/api/auth/consent)에
@@ -18,50 +20,87 @@ const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
 // Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가 계산기 APPLE_WEB_LOGIN 과 같이)
 const APPLE_WEB_LOGIN = false;
+// 앱마다 다른 것은 로고·이름·안내 문구뿐
+const APPS = {
+  price: { name: '식자재 가격 알림', logo: '/price/icons/icon-192.png?v=4', desc: '찜한 식자재가 쌀 때 알려드려요.', out: '찜한 식자재와 알림 설정은 안전하게 저장돼 있어서\n다시 로그인하면 그대로 볼 수 있어요.' },
+  alba: { name: '알바 관리', logo: '/alba/icons/icon-192.png', desc: '로그인하면 김실장 AI를 쓸 수 있어요.', out: '알바 기록은 이 기기에 그대로 남아요.' },
+};
+const DEFAULT_APP = { name: '김실장', logo: '', desc: '김실장 서비스를 한 계정으로 써요.', out: '' };
 const LABEL = { google: 'Google', kakao: '카카오', apple: 'Apple' };
 
 const CSS = `
-.ksjl-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9998;opacity:0;transition:opacity .2s}
+.ksjl-bg{position:fixed;inset:0;background:rgba(15,20,45,.45);z-index:9998;opacity:0;transition:opacity .22s}
 .ksjl-bg.on{opacity:1}
-.ksjl{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;z-index:9999;
-  padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.12);transition:transform .25s ease;
-  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111827;word-break:keep-all}
+.ksjl,.ksjl *{box-sizing:border-box}
+.ksjl{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;
+  background:#f5f6fa;border-radius:22px 22px 0 0;z-index:9999;transition:transform .28s cubic-bezier(.22,.8,.28,1);
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;color:#1a1a2e;text-align:left;word-break:keep-all;letter-spacing:normal}
 .ksjl.on{transform:translate(-50%,0)}
-.ksjl-x{position:absolute;right:14px;top:12px;background:none;border:0;font-size:22px;color:#6b7280;cursor:pointer;padding:6px}
-.ksjl h3{margin:6px 0 6px;font-size:19px;text-align:center}
-.ksjl p{margin:0 0 18px;font-size:13.5px;color:#6b7280;text-align:center;line-height:1.55}
-.ksjl-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:15px;border-radius:12px;
-  font-size:15px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#111827}
-.ksjl-btn svg{width:20px;height:20px;flex-shrink:0}
-.ksjl-btn.kakao{background:#FEE500;border-color:#FEE500;color:rgba(0,0,0,.85)}
-.ksjl-btn.apple{background:#000;border-color:#000;color:#fff}
-.ksjl-btn[hidden]{display:none}
-.ksjl-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;border-radius:999px;padding:3px 8px;display:none}
-.ksjl-btn.last .ksjl-badge{display:inline-block}
-.ksjl-legal{margin-top:16px;font-size:12px;color:#9ca3af;text-align:center;line-height:1.6}
-.ksjl-legal a{color:#6b7280}
-.ksjl-ok{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.ksjl-no{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:#9ca3af;font-size:14px;cursor:pointer}
-.ksjl-agree{margin:4px 0 0;font-size:14px;color:#4b5563;line-height:1.6;text-align:center}
-.ksjl-agree a{color:#2563eb}
-.ksjl-me{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:14px;background:#f5f6fa}
-.ksjl-ava{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#3b5fff;color:#fff;font-size:18px;font-weight:700}
-.ksjl-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ksjl-who{min-width:0;flex:1}
-.ksjl-who b,.ksjl-who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ksjl-who b{font-size:16px}
-.ksjl-who span{font-size:13px;color:#6b7280;margin-top:2px}
-.ksjl p.ksjl-note{margin:14px 0 0}
-.ksjl-out{display:block;width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:#e63946;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.ksjl-out:disabled{opacity:.6}
+.ksjl[hidden],.ksjl-bg[hidden]{display:none}
+.ksjl button{font-family:inherit;line-height:normal;cursor:pointer;margin:0;min-height:0;box-shadow:none}
+.ksjl .ksjl-handle{width:40px;height:4px;background:#eaecf2;border-radius:2px;margin:10px auto 4px;flex-shrink:0}
+.ksjl .ksjl-head{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 14px;flex-shrink:0}
+.ksjl .ksjl-title{flex:1;min-width:0;font-size:17px;font-weight:700}
+.ksjl .ksjl-x{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center;color:#9096a8;font-size:20px;line-height:1}
+.ksjl .ksjl-body{flex:1;overflow-y:auto;padding:0 20px 20px}
+.ksjl .ksjl-foot{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #eaecf2;flex-shrink:0}
+.ksjl .ksjl-hero{text-align:center;padding:4px 10px 20px}
+.ksjl .ksjl-logo{display:block;width:64px;height:64px;margin:0 auto 10px;border-radius:16px;object-fit:contain}
+.ksjl .ksjl-name{font-size:20px;font-weight:700;margin-bottom:6px}
+.ksjl .ksjl-desc{font-size:14px;color:#9096a8;line-height:1.55}
+.ksjl .ksjl-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;padding:15px;border:0;border-radius:12px;font-size:15px;font-weight:600}
+.ksjl .ksjl-btn[hidden]{display:none}
+.ksjl .ksjl-btn svg{width:20px;height:20px;flex-shrink:0}
+.ksjl .ksjl-btn.google{margin-top:0;background:#fff;border:1px solid #dadce0;color:#3c4043}
+.ksjl .ksjl-btn.kakao{background:#FEE500;color:rgba(0,0,0,.85)}
+.ksjl .ksjl-btn.apple{background:#000;color:#fff}
+.ksjl .ksjl-btn:active{opacity:.85}
+.ksjl .ksjl-badge{display:none;position:absolute;top:-9px;right:12px;padding:2px 8px;border-radius:10px;background:#3b5fff;color:#fff;font-size:11px;font-weight:700}
+.ksjl .ksjl-btn.last .ksjl-badge{display:inline-block}
+.ksjl .ksjl-legal{margin-top:14px;font-size:12px;color:#9096a8;text-align:center;line-height:1.6}
+.ksjl .ksjl-legal a,.ksjl .ksjl-agree a{color:#3b5fff;text-decoration:underline}
+.ksjl.ksjl-join{display:block;background:#fff;padding:26px 22px calc(22px + env(safe-area-inset-bottom))}
+.ksjl .ksjl-jt{font-size:20px;font-weight:800}
+.ksjl .ksjl-js{margin-top:6px;font-size:14px;color:#9096a8}
+.ksjl .ksjl-agree{margin-top:18px;font-size:14px;line-height:1.6;color:#4a4a6a}
+.ksjl .ksjl-ok{display:block;width:100%;height:52px;margin-top:16px;border:0;border-radius:14px;background:#3b5fff;color:#fff;font-size:16px;font-weight:700}
+.ksjl .ksjl-no{display:block;width:100%;height:44px;margin-top:6px;border:0;background:none;color:#9096a8;font-size:14px}
+.ksjl .ksjl-me{display:flex;align-items:center;gap:14px;padding:20px;margin-bottom:14px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(15,20,45,.06)}
+.ksjl .ksjl-ava{position:relative;width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#3b5fff;color:#fff;font-size:14px;font-weight:700}
+.ksjl .ksjl-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ksjl .ksjl-who{flex:1;min-width:0}
+.ksjl .ksjl-who b,.ksjl .ksjl-who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksjl .ksjl-who b{font-size:16px;font-weight:700;margin-bottom:2px}
+.ksjl .ksjl-who span{font-size:13px;color:#9096a8}
+.ksjl .ksjl-how{flex-shrink:0;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ksjl .ksjl-how[hidden]{display:none}
+.ksjl .ksjl-how svg{width:22px;height:22px}
+.ksjl .ksjl-how.p-google{background:#fff;border:1px solid #e5e7eb}
+.ksjl .ksjl-how.p-kakao{background:#FEE500}
+.ksjl .ksjl-how.p-apple{background:#000;color:#fff}
+.ksjl .ksjl-rows{margin-bottom:14px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(15,20,45,.06);overflow:hidden}
+.ksjl .ksjl-rows[hidden]{display:none}
+.ksjl .ksjl-row{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid #eaecf2}
+.ksjl .ksjl-row:last-child{border-bottom:0}
+.ksjl .ksjl-ic{width:32px;height:32px;margin-right:14px;border-radius:9px;background:#eef2ff;color:#3b5fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ksjl .ksjl-ic svg{width:18px;height:18px}
+.ksjl .ksjl-lb{flex:1;font-size:14px;font-weight:500;white-space:nowrap}
+.ksjl .ksjl-vl{min-width:0;margin-left:12px;font-size:13px;color:#9096a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksjl .ksjl-out{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#e63946;color:#fff;font-size:15px;font-weight:700}
+.ksjl .ksjl-out:disabled{opacity:.6}
 `;
 
 const G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 const A_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-.99-1.45-2.54-1.65-3.09-1.67-1.31-.13-2.57.78-3.23.78-.67 0-1.69-.76-2.78-.74-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.5.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.25-3.42zM14.25 6.34c.59-.71.98-1.7.87-2.69-.85.03-1.87.56-2.48 1.27-.55.63-1.02 1.63-.89 2.6.94.07 1.9-.48 2.5-1.18z"/></svg>';
 const K_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.77c0 2.77 1.86 5.2 4.66 6.57l-.95 3.5c-.08.3.26.54.52.37l4.17-2.77c.53.07 1.06.1 1.6.1 5.52 0 10-3.48 10-7.77S17.52 3 12 3z"/></svg>';
 
-export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '김실장 로그인', onLogin, app = '' } = {}) {
+const STORE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></svg>';
+const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>';
+const headHTML = (t) => `<div class="ksjl-handle"></div><div class="ksjl-head"><div class="ksjl-title">${t}</div><button class="ksjl-x" type="button" aria-label="닫기">✕</button></div>`;
+
+export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, app = '' } = {}) {
   const fb = firebase || {};
+  const info = APPS[app] || DEFAULT_APP;
   const appleOn = APPLE_WEB_LOGIN && !!fb.OAuthProvider;
   let root = null, bg = null;
 
@@ -71,14 +110,19 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     bg = document.createElement('div'); bg.className = 'ksjl-bg'; bg.hidden = true;
     root = document.createElement('div'); root.className = 'ksjl'; root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
     root.innerHTML = `
-      <button class="ksjl-x" type="button" aria-label="닫기">✕</button>
-      <h3></h3>
-      <p>김실장 원가 계산기·알바 관리·식자재 가격 알림을 한 계정으로 써요.<br>이미 쓰고 계셨다면 <b>처음 가입한 방법</b>으로 로그인해 주세요.</p>
-      <button class="ksjl-btn" type="button" data-login="google">${G_SVG}Google 계정으로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
-      <button class="ksjl-btn kakao" type="button" data-login="kakao" ${KAKAO_LOGIN_ENABLED ? '' : 'hidden'}>${K_SVG}카카오로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
-      <button class="ksjl-btn apple" type="button" data-login="apple" ${appleOn ? '' : 'hidden'}>${A_SVG}Apple로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
-      <div class="ksjl-legal"><a href="/terms/" target="_blank">이용약관</a> · <a href="/privacy/" target="_blank">개인정보처리방침</a><br>처음 오셨다면 다음 화면에서 동의하고 가입해요.</div>`;
-    root.querySelector('h3').textContent = title;
+      ${headHTML('')}
+      <div class="ksjl-body"><div class="ksjl-hero">
+        ${info.logo ? `<img class="ksjl-logo" src="${info.logo}" alt="">` : ''}
+        <div class="ksjl-name">${info.name}</div>
+        <div class="ksjl-desc">${info.desc}<br>이미 쓰고 계셨다면 <b>처음 가입한 방법</b>으로 로그인해 주세요.</div>
+      </div></div>
+      <div class="ksjl-foot">
+        <button class="ksjl-btn google" type="button" data-login="google">${G_SVG}Google 계정으로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+        <button class="ksjl-btn kakao" type="button" data-login="kakao" ${KAKAO_LOGIN_ENABLED ? '' : 'hidden'}>${K_SVG}카카오로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+        <button class="ksjl-btn apple" type="button" data-login="apple" ${appleOn ? '' : 'hidden'}>${A_SVG}Apple로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+        <div class="ksjl-legal"><a href="/terms/" target="_blank" rel="noopener">서비스 이용약관</a>과 <a href="/privacy/" target="_blank" rel="noopener">개인정보 처리방침</a>을 확인할 수 있어요.<br>처음 오셨다면 다음 화면에서 동의하고 가입해요.</div>
+      </div>`;
+    root.setAttribute('aria-label', '로그인');
     document.body.append(bg, root);
     bg.addEventListener('click', close);
     root.querySelector('.ksjl-x').addEventListener('click', close);
@@ -173,10 +217,10 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     return new Promise((resolve) => {
       build();
       const st = document.createElement('div');
-      st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true');
+      st.className = 'ksjl ksjl-join'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '김실장 가입하기');
       st.innerHTML = `
-        <h3>김실장 가입하기</h3>
-        <p>처음 오셨네요! 버튼 하나면 가입이 끝나요.<br>원가 계산기·알바 관리·식자재 가격 알림을 이 계정 하나로 써요.</p>
+        <div class="ksjl-jt">김실장 가입하기</div>
+        <div class="ksjl-js">처음 오셨네요! 버튼 하나면 가입이 끝나요.<br>원가 계산기·알바 관리·식자재 가격 알림을 이 계정 하나로 써요.</div>
         <div class="ksjl-agree">만 14세 이상이며, <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보 수집·이용</a>에 동의해요.</div>
         <button class="ksjl-ok" type="button">동의하고 시작하기</button>
         <button class="ksjl-no" type="button">가입하지 않을래요</button>`;
@@ -216,39 +260,70 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
   }
   if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged((u) => { if (u) checkSignup(u); });
 
-  // ── 내 계정 (로그인한 뒤: 이름·로그인 방법·로그아웃) ──
+  // ── 로그아웃 (원가 계산기와 같은 확인 창) ──
+  async function logout() {
+    if (!confirm('로그아웃할까요?' + (info.out ? '\n\n' + info.out : ''))) return false;
+    try { await auth.signOut(); toast('로그아웃했어요'); return true; }
+    catch (_) { toast('로그아웃하지 못했어요. 다시 시도해 주세요.'); return false; }
+  }
+
+  // ── 계정 (로그인한 뒤: 이름·이메일·로그인 방법·가게·로그아웃) ──
   let accountOpen = false;
-  function account({ note = '' } = {}) {
+  function account() {
     const user = auth && auth.currentUser;
     if (!user) { open(); return; }
     if (accountOpen) return;
     accountOpen = true;
     build();
-    const name = user.displayName || user.email || '내 계정';
     let how = ''; try { how = localStorage.getItem(LAST_KEY) || ''; } catch (_) {}
-    if (!LABEL[how]) {
-      const ids = (user.providerData || []).map((p) => p && p.providerId);
-      how = ids.includes('apple.com') ? 'apple' : ids.includes('google.com') ? 'google' : String(user.uid || '').startsWith('kakao:') ? 'kakao' : '';
+    const ids = (user.providerData || []).map((p) => p && p.providerId);
+    if (String(user.uid || '').startsWith('kakao:')) how = 'kakao';
+    else if (!ids.includes(how + '.com')) {
+      how = ids.includes('apple.com') ? 'apple' : ids.includes('google.com') ? 'google' : '';
     }
     const st = document.createElement('div');
-    st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '내 계정');
+    st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '계정');
     st.innerHTML = `
-      <button class="ksjl-x" type="button" aria-label="닫기">✕</button>
-      <h3>내 계정</h3>
-      <div class="ksjl-me"><div class="ksjl-ava"></div><div class="ksjl-who"><b></b><span></span></div></div>
-      <p class="ksjl-note"></p>
-      <button class="ksjl-out" type="button">로그아웃</button>`;
-    // 이름·이메일은 사용자가 정한 값이라 textContent 로만 넣는다
-    const ava = st.querySelector('.ksjl-ava'); ava.textContent = [...name][0] || '';
-    if (user.photoURL) {
-      const img = document.createElement('img');
-      img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = user.photoURL;
-      ava.append(img);
+      ${headHTML('계정')}
+      <div class="ksjl-body">
+        <div class="ksjl-me"><div class="ksjl-ava"></div><div class="ksjl-who"><b></b><span></span></div><div class="ksjl-how" role="img" hidden></div></div>
+        <div class="ksjl-rows" hidden></div>
+      </div>
+      <div class="ksjl-foot"><button class="ksjl-out" type="button">로그아웃</button></div>`;
+    // 이름·이메일·가게 정보는 사용자가 정한 값이라 textContent 로만 넣는다
+    const draw = (name, initial, photo, store = {}) => {
+      const ava = st.querySelector('.ksjl-ava'); ava.textContent = initial;
+      if (photo) {
+        const img = document.createElement('img');
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = photo;
+        ava.append(img);
+      }
+      st.querySelector('.ksjl-who b').textContent = name;
+      st.querySelector('.ksjl-who span').textContent = name === user.email ? '' : (user.email || '');
+      const rows = st.querySelector('.ksjl-rows'); rows.textContent = '';
+      for (const [icon, label, value] of [[STORE_SVG, '업종', store.category], [PIN_SVG, '가게 이름', store.name]]) {
+        if (!value) continue;
+        const row = document.createElement('div'); row.className = 'ksjl-row';
+        row.innerHTML = `<div class="ksjl-ic">${icon}</div><div class="ksjl-lb">${label}</div><div class="ksjl-vl"></div>`;
+        row.querySelector('.ksjl-vl').textContent = value;
+        rows.append(row);
+      }
+      rows.hidden = !rows.children.length;
+    };
+    const first = user.displayName || user.email || '사장님';
+    draw(first, [...first][0], user.photoURL);
+    // 원가 계산기에서 정한 별명·사진·업종, 공통 가게 정보로 바꿔 그린다 (상단 칩과 같은 이름)
+    import('/common/account-bar.js?v=1').then(async (m) => {
+      const sh = await m.fetchShared(user);
+      if (!sh) return;
+      const p = sh.profile || {}, name = m.bossName(user, sh);
+      draw(name, m.initialOf ? m.initialOf(name) : [...name][0], p.photo || user.photoURL, sh.store || {});
+    }).catch(() => {});
+    if (LABEL[how]) {
+      const h = st.querySelector('.ksjl-how');
+      h.classList.add('p-' + how); h.innerHTML = { google: G_SVG, kakao: K_SVG, apple: A_SVG }[how];
+      h.title = LABEL[how] + '로 로그인했어요'; h.setAttribute('aria-label', h.title); h.hidden = false;
     }
-    st.querySelector('.ksjl-who b').textContent = name;
-    const sub = [name === user.email ? '' : user.email, LABEL[how] ? LABEL[how] + '로 로그인' : ''].filter(Boolean).join(' · ');
-    st.querySelector('.ksjl-who span').textContent = sub || '로그인되어 있어요';
-    const nt = st.querySelector('.ksjl-note'); nt.textContent = note; nt.hidden = !note;
     document.body.append(st);
     bg.hidden = false;
     requestAnimationFrame(() => { bg.classList.add('on'); st.classList.add('on'); });
@@ -264,10 +339,9 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     const out = st.querySelector('.ksjl-out');
     out.addEventListener('click', async () => {
       out.disabled = true;
-      try { await auth.signOut(); done(); toast('로그아웃했어요'); }
-      catch (_) { out.disabled = false; toast('로그아웃하지 못했어요. 다시 시도해 주세요.'); }
+      if (await logout()) done(); else out.disabled = false;
     });
   }
 
-  return { open, close, google, kakao, apple, account, appleEnabled: appleOn };
+  return { open, close, google, kakao, apple, account, logout, appleEnabled: appleOn };
 }

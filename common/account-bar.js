@@ -6,7 +6,7 @@
 //   const bar = mountAccountBar(document.getElementById('ksjBar'), { auth: fbAuth, login: ksjLogin, onSettings: () => openSettings() });
 //   bar.refresh();  // 가게 이름을 바꾼 뒤 다시 그리기
 // 이름 정하는 순서: 원가 계산기에서 정한 별명 → 가게 이름 + "사장님" → 로그인 이름 → "사장님".
-// 칩을 누르면 login.account() (내 계정 창), 로그인 전이면 login.open().
+// 칩을 누르면 login.account() (계정 창), 로그인 전이면 login.open().
 
 const CSS = `
 .ksjb{display:flex;align-items:center;gap:6px;flex-shrink:0}
@@ -61,7 +61,7 @@ export function bossName(user, shared) {
   return n || '사장님';
 }
 
-function initialOf(name) {
+export function initialOf(name) {
   const n = String(name || '').trim();
   if (!n) return '?';
   if (/사장님$/.test(n)) return [...n][0];
