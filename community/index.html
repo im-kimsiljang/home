@@ -27,7 +27,7 @@
   .top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #eaecf2}
   .top-in{max-width:480px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
   .top a.brand{color:#1a1a2e;text-decoration:none;font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
-  .top a.brand svg{width:20px;height:20px;color:#9096a8}
+  .top a.brand{min-width:40px;min-height:40px}.top a.brand svg{width:24px;height:24px;color:#1a1a2e}
   main{max-width:480px;margin:0 auto;padding:20px 16px 110px;min-height:60vh}
   .lead{font-size:14px;color:#4a4a6a;margin:-8px 0 16px}
   footer{text-align:center;color:#6b7280;font-size:13px;padding:20px 16px 40px;line-height:1.9}
@@ -53,7 +53,7 @@ function ksjBack() {
 </head>
 <body>
 <div class="top"><div class="top-in">
-  <a class="brand" href="/" aria-label="이전 화면으로" onclick="return ksjBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>김실장</a>
+  <a class="brand" href="/" aria-label="이전 화면으로" onclick="return ksjBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
   <div id="ksjBar"></div>
 </div></div>
 
