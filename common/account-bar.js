@@ -15,8 +15,8 @@ const CSS = `
 .ksjb-auth:active{background:#eef2ff;border-color:#3b5fff}
 .ksjb-auth span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:96px;display:inline-block}
 .ksjb-auth svg{width:16px;height:16px;flex-shrink:0}
-.ksjb-ava{position:relative;width:22px;height:22px;border-radius:50%;background:#3b5fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;overflow:hidden}
-.ksjb-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ksjb-auth .ksjb-ava{position:relative;width:22px;height:22px;border-radius:50%;background:#3b5fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;overflow:hidden}
+.ksjb-auth .ksjb-ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ksjb-gear{width:36px;height:36px;border-radius:10px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#4b5060;cursor:pointer;margin-right:-6px;flex-shrink:0}
 .ksjb-gear:active{background:#eef2ff}
 .ksjb-gear[hidden]{display:none}
