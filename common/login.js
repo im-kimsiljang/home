@@ -102,7 +102,10 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
 
   function kakao() {
     close();
-    location.href = '/api/auth/kakao?return=' + encodeURIComponent(location.pathname + location.search);
+    // 휴대폰·태블릿이면 카카오톡 앱을 바로 열고, 아니면 카카오 로그인 화면으로 (/common/kakao-talk.js)
+    const ret = location.pathname + location.search;
+    import('/common/kakao-talk.js?v=1').then((m) => m.startKakaoLogin(ret))
+      .catch(() => { location.href = '/api/auth/kakao?return=' + encodeURIComponent(ret); });
   }
 
   // 카카오에서 돌아왔을 때: /앱/#kakao_token=… → 그 표로 Firebase 로그인
