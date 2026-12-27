@@ -20,6 +20,18 @@ const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
 // Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가 계산기 APPLE_WEB_LOGIN 과 같이)
 const APPLE_WEB_LOGIN = false;
+// 로그인 방법: 웹·안드로이드 앱은 Google·카카오, 아이폰 앱(Capacitor)은 Google·카카오·Apple (원가 계산기와 같게)
+// 아이폰 앱 여부는 원가 계산기와 같은 sessionStorage 값(kimsiljangApp)으로 이어받는다.
+const IS_IOS_APP = (() => {
+  try {
+    if (new URLSearchParams(location.search).get('source') === 'ios'
+      || (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios')) sessionStorage.setItem('kimsiljangApp', 'ios');
+    return sessionStorage.getItem('kimsiljangApp') === 'ios';
+  } catch (_) { return false; }
+})();
+const iosPlugins = () => (IS_IOS_APP && window.Capacitor && window.Capacitor.Plugins) || {};
+// 앱들이 쓰는 Firebase 와 같은 주소·버전이어야 같은 auth 를 쓸 수 있다
+const FIREBASE_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 // 앱마다 다른 것은 로고·이름·안내 문구뿐
 const APPS = {
   price: { name: '식자재 가격 알림', logo: '/price/icons/icon-192.png?v=4', desc: '찜한 식자재가 쌀 때 알려드려요.', out: '찜한 식자재와 알림 설정은 안전하게 저장돼 있어서\n다시 로그인하면 그대로 볼 수 있어요.' },
@@ -101,7 +113,7 @@ const headHTML = (t) => `<div class="ksjl-handle"></div><div class="ksjl-head"><
 export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, app = '' } = {}) {
   const fb = firebase || {};
   const info = APPS[app] || DEFAULT_APP;
-  const appleOn = APPLE_WEB_LOGIN && !!fb.OAuthProvider;
+  const appleOn = (IS_IOS_APP || APPLE_WEB_LOGIN) && !!fb.OAuthProvider;
   let root = null, bg = null;
 
   function build() {
@@ -145,7 +157,29 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
   }
   function remember(method) { try { localStorage.setItem(LAST_KEY, method); } catch (_) {} }
 
+  // 아이폰 앱: 앱 안 웹 화면에서는 구글이 로그인을 막는다 → 아이폰 기본 로그인 창(Google·Apple)으로 받은 토큰으로 로그인
+  async function nativeLogin(N, method) {
+    try {
+      const r = method === 'apple' ? await N.signInWithApple({ skipNativeAuth: true }) : await N.signInWithGoogle({ skipNativeAuth: true });
+      const c = r && r.credential;
+      if (!c || !c.idToken) return; // 로그인 창을 닫음
+      const cred = method === 'apple'
+        ? new fb.OAuthProvider('apple.com').credential({ idToken: c.idToken, rawNonce: c.nonce })
+        : fb.GoogleAuthProvider.credential(c.idToken);
+      const { signInWithCredential } = await import(FIREBASE_AUTH_URL);
+      const res = await signInWithCredential(auth, cred);
+      remember(method); close(); onLogin && onLogin(res.user, method);
+    } catch (e) {
+      const why = String((e && (e.code || e.message)) || '').replace(/\s+/g, ' ').slice(0, 60);
+      if (/cancel|closed|1001/i.test(why)) return;
+      if (/account-exists-with-different-credential/.test(why)) toast('같은 이메일로 가입한 다른 로그인 방법이 있어요. 처음 가입한 방법으로 로그인해 주세요.');
+      else toast(LABEL[method] + ' 로그인에 실패했어요. 다시 시도해 주세요.' + (why ? `\n(${why})` : ''));
+    }
+  }
+
   async function google() {
+    const N = iosPlugins().FirebaseAuthentication;
+    if (N) return nativeLogin(N, 'google');
     const provider = new fb.GoogleAuthProvider();
     try {
       const r = await fb.signInWithPopup(auth, provider);
@@ -166,6 +200,8 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
   // Apple: Firebase 팝업 (원가 계산기 웹과 같은 방식). 앱에서 firebase.OAuthProvider 를 넘겨야 버튼이 보인다
   async function apple() {
     if (!appleOn) return;
+    const N = iosPlugins().FirebaseAuthentication;
+    if (N) return nativeLogin(N, 'apple');
     const provider = new fb.OAuthProvider('apple.com');
     provider.addScope('email'); provider.addScope('name');
     try {
@@ -184,8 +220,59 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
     }
   }
 
+  // 아이폰 앱의 카카오: 원가 계산기(loginWithKakaoSdk, openKakaoInAppBrowser)와 같은 방식
+  // 1) 카카오 부품이 있으면 카카오톡 앱으로, 2) 없으면 아이폰 기본 브라우저 창으로 열고 com.kimsiljang.cal://kakao 로 돌아온다
+  const kakaoFail = (why) => toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + (why ? `\n(${String(why).slice(0, 40)})` : ''));
+  const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = (v) => Uint8Array.from(atob(v.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
+  let kakaoKey = null;
+  async function kakaoSdk(P) {
+    let r;
+    try { r = await P.KimsiljangKakao.login(); } catch (e) {
+      const m = String((e && (e.message || e.code)) || '');
+      if (/cancel/i.test(m)) return;
+      if (/not_configured/.test(m) && P.Browser && P.App) return kakaoBrowser(P);
+      return kakaoFail(m);
+    }
+    try {
+      const res = await fetch('/api/auth/kakao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessToken: r && r.accessToken }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.token) throw new Error(j.error || 'http_' + res.status);
+      await kakaoSignIn(j.token);
+    } catch (e) { kakaoFail((e && e.message) || 'server'); }
+  }
+  async function kakaoBrowser(P) {
+    kakaoKey = crypto.getRandomValues(new Uint8Array(32));
+    try {
+      await P.Browser.open({ url: location.origin + '/api/auth/kakao?app=ios&return=' + encodeURIComponent(location.pathname) + '&pk=' + b64u(kakaoKey), presentationStyle: 'popover' });
+    } catch (_) { toast('카카오 로그인 창을 열지 못했어요'); }
+  }
+  (function listenKakaoReturn() {
+    const P = iosPlugins();
+    if (!P.Browser || !P.App) return;
+    P.App.addListener('appUrlOpen', async (ev) => {
+      const u = String((ev && ev.url) || '');
+      if (!u.startsWith('com.kimsiljang.cal://kakao')) return;
+      try { await P.Browser.close(); } catch (_) {}
+      const params = new URLSearchParams(u.split('#')[1] || '');
+      const err = params.get('kakao_error');
+      if (err) { if (err !== 'cancelled') kakaoFail(err); return; }
+      try {
+        if (!kakaoKey) throw new Error('no_key');
+        const [iv, ct] = (params.get('d') || '').split('.');
+        const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', kakaoKey), 'AES-GCM', false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64u(iv) }, key, unb64u(ct));
+        kakaoKey = null;
+        await kakaoSignIn(new TextDecoder().decode(plain));
+      } catch (_) { kakaoFail('app'); }
+    });
+  })();
+
   function kakao() {
     close();
+    const P = iosPlugins();
+    if (P.KimsiljangKakao) return kakaoSdk(P);
+    if (P.Browser && P.App) return kakaoBrowser(P);
     // 휴대폰·태블릿이면 카카오톡 앱을 바로 열고, 아니면 카카오 로그인 화면으로 (/common/kakao-talk.js)
     const ret = location.pathname + location.search;
     import('/common/kakao-talk.js?v=1').then((m) => m.startKakaoLogin(ret))
@@ -201,7 +288,10 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
     const err = params.get('kakao_error');
     if (err) { if (err !== 'cancelled') toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + `\n(${err})`); return; }
     const token = params.get('kakao_token');
-    if (!token || !fb.signInWithCustomToken) return;
+    if (token) await kakaoSignIn(token);
+  }
+  async function kakaoSignIn(token) {
+    if (!fb.signInWithCustomToken) return;
     try {
       const r = await fb.signInWithCustomToken(auth, token);
       remember('kakao'); onLogin && onLogin(r.user, 'kakao');
