@@ -6,7 +6,7 @@
 //   const cm = mountCommunity(document.getElementById('cmBox'), {
 //     app: fbApp, auth: fbAuth,      // initializeApp / getAuth 결과 (app 은 Firebase 앱. 공통 로그인의 app:'price' 같은 서비스 이름이 아니다)
 //     width: 480,                    // 화면(본문) 최대 폭(px). 넓은 화면에서 글쓰기 버튼을 본문 오른쪽 끝에 맞춘다
-//     svc: 'cal',                    // 'cal' | 'alba' | 'price' | 'all'(홈: 탭으로 전체·서비스별·자유)
+//     svc: 'cal',                    // 'cal' | 'alba' | 'price' | 'all'(홈: 탭으로 전체·서비스별·기타)
 //     login: ksjLogin,               // /common/login.js 의 mountLogin 결과 (또는 { open() })
 //     toast,                         // (글자) => 안내 표시
 //     fabBottom: 84,                 // 글쓰기 버튼을 바닥에서 얼마나 띄울지(px). 아래 탭이 없으면 24
@@ -23,14 +23,14 @@
 
 const FS_URL = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-export const SVCS = { cal: '원가', alba: '알바', price: '식자재 가격', free: '자유' };
+export const SVCS = { cal: '원가계산', alba: '알바관리', price: '가격알림', free: '기타' };
 const CATS = { question: '질문', tip: '정보 나눔', request: '바라는 기능' };
 const EMPTY = {
   all: '아직 글이 없어요.<br>궁금한 점이나 가게 운영 노하우를 처음으로 나눠 주세요.',
   cal: '아직 글이 없어요.<br>궁금한 점이나 원가 관리 노하우를 처음으로 나눠 주세요.',
   alba: '아직 글이 없어요.<br>알바 채용·급여·근무 관리 이야기를 처음으로 나눠 주세요.',
   price: '아직 글이 없어요.<br>식자재 가격과 장보기 이야기를 처음으로 나눠 주세요.',
-  free: '아직 글이 없어요.<br>가게 이야기를 편하게 처음으로 남겨 주세요.',
+  free: '아직 글이 없어요.<br>그 밖의 가게 이야기를 편하게 처음으로 남겨 주세요.',
 };
 
 const CSS = `
