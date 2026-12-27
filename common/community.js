@@ -128,9 +128,8 @@ let cssDone = false;
 export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) => alert(m), fabBottom = 84, width = 480 } = {}) {
   if (!el) return { refresh() {}, write() {} };
   if (!cssDone) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); cssDone = true; }
-  // 어디서 열어도 탭(전체·서비스별·기타)을 보여 준다. 서비스 안에서는 그 서비스 탭에서 시작한다.
-  // 그래서 서비스 화면(위쪽 줄·아래 탭)을 떠나지 않고 전체 글을 볼 수 있다.
-  const home = true;
+  // 서비스 안(cal·alba·price)에서는 탭 없이 그 서비스 글만. 탭은 김실장 홈 커뮤니티(svc='all')에서만.
+  const home = svc === 'all' || !SVCS[svc];
   let tab = svc === 'all' || !SVCS[svc] ? 'all' : svc;      // 지금 보는 범위
   let posts = [];                    // 불러온 글 (걸러내기 전)
   let open = new Set();
@@ -142,7 +141,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   el.classList.add('ksjc');
   el.style.setProperty('--ksjc-w', (Number(width) || 480) + 'px'); // 글쓰기 버튼·글쓰기 창이 본문 폭에 맞게
   el.innerHTML = `
-    <div class="ksjc-head"><div class="ksjc-title">커뮤니티</div>${home ? '' : '<a class="ksjc-all" href="/community/">전체 글 보기 ›</a>'}</div>
+    <div class="ksjc-head"><div class="ksjc-title">커뮤니티</div></div>
     ${home ? `<div class="ksjc-tabs" role="tablist">${['all', 'cal', 'alba', 'price', 'free'].map((k) => `<button type="button" data-tab="${k}"${k === tab ? ' class="on"' : ''}>${k === 'all' ? '전체' : SVCS[k]}</button>`).join('')}</div>` : ''}
     <div class="ksjc-notices"></div>
     <div class="ksjc-list"><div class="ksjc-empty">불러오는 중...</div></div>
@@ -279,7 +278,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
           </div>
         </div>
       </div>`;
-    }).join('') : `<div class="ksjc-empty">${EMPTY[tab] || EMPTY.all}</div>${home ? '' : '<a class="ksjc-more" href="/community/">다른 서비스 글도 보기 ›</a>'}`;
+    }).join('') : `<div class="ksjc-empty">${EMPTY[tab] || EMPTY.all}</div>`;
     if (my.blocked.length) html += `<button type="button" class="ksjc-more" data-act="unblock">차단한 사용자 ${my.blocked.length}명 · 차단 풀기</button>`;
     listEl.innerHTML = html;
   }
