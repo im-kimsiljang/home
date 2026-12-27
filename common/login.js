@@ -7,6 +7,10 @@
 //   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, signInWithCustomToken }, toast });
 //   login.open();           // 로그인 창 열기
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
+//
+// 가입: 처음 만들어진 계정이면 '김실장 가입하기' 창(약관 동의 버튼 하나)을 띄운다. 동의는 서버(/api/auth/consent)에
+// 계정 한 곳으로 기록돼서, 원가 계산기·알바 관리·가격 알림 중 한 곳에서 가입하면 다른 앱에서는 다시 묻지 않는다.
+// 취소하면 방금 만든 계정을 지우고(/api/auth/delete-account) 로그아웃한다. mountLogin 에 app: 'alba' | 'price' 를 넘긴다.
 
 const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
@@ -31,12 +35,16 @@ const CSS = `
 .ksjl-btn.last .ksjl-badge{display:inline-block}
 .ksjl-legal{margin-top:16px;font-size:12px;color:#9ca3af;text-align:center;line-height:1.6}
 .ksjl-legal a{color:#6b7280}
+.ksjl-ok{display:block;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.ksjl-no{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:#9ca3af;font-size:14px;cursor:pointer}
+.ksjl-agree{margin:4px 0 0;font-size:14px;color:#4b5563;line-height:1.6;text-align:center}
+.ksjl-agree a{color:#2563eb}
 `;
 
 const G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 const K_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.77c0 2.77 1.86 5.2 4.66 6.57l-.95 3.5c-.08.3.26.54.52.37l4.17-2.77c.53.07 1.06.1 1.6.1 5.52 0 10-3.48 10-7.77S17.52 3 12 3z"/></svg>';
 
-export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '김실장 로그인', onLogin } = {}) {
+export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '김실장 로그인', onLogin, app = '' } = {}) {
   const fb = firebase || {};
   let root = null, bg = null;
 
@@ -51,7 +59,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
       <p>김실장 원가 계산기·알바 관리·식자재 가격 알림을 한 계정으로 써요.<br>이미 쓰고 계셨다면 <b>처음 가입한 방법</b>으로 로그인해 주세요.</p>
       <button class="ksjl-btn" type="button" data-login="google">${G_SVG}Google 계정으로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
       <button class="ksjl-btn kakao" type="button" data-login="kakao" ${KAKAO_LOGIN_ENABLED ? '' : 'hidden'}>${K_SVG}카카오로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
-      <div class="ksjl-legal">로그인 시 <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보처리방침</a>에 동의하는 것으로 간주돼요.</div>`;
+      <div class="ksjl-legal"><a href="/terms/" target="_blank">이용약관</a> · <a href="/privacy/" target="_blank">개인정보처리방침</a><br>처음 오셨다면 다음 화면에서 동의하고 가입해요.</div>`;
     root.querySelector('h3').textContent = title;
     document.body.append(bg, root);
     bg.addEventListener('click', close);
@@ -110,12 +118,60 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     try {
       const r = await fb.signInWithCustomToken(auth, token);
       remember('kakao'); onLogin && onLogin(r.user, 'kakao');
-      toast('카카오로 로그인했어요');
     } catch (e) {
       toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + (e && e.code ? `\n(${e.code})` : ''));
     }
   }
   setTimeout(finishKakao, 0);
+
+  // ── 김실장 가입 (약관 동의) ──
+  const asked = new Set();
+  function consentSheet() {
+    return new Promise((resolve) => {
+      build();
+      const st = document.createElement('div');
+      st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true');
+      st.innerHTML = `
+        <h3>김실장 가입하기</h3>
+        <p>처음 오셨네요! 버튼 하나면 가입이 끝나요.<br>원가 계산기·알바 관리·식자재 가격 알림을 이 계정 하나로 써요.</p>
+        <div class="ksjl-agree">만 14세 이상이며, <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보 수집·이용</a>에 동의해요.</div>
+        <button class="ksjl-ok" type="button">동의하고 시작하기</button>
+        <button class="ksjl-no" type="button">가입하지 않을래요</button>`;
+      document.body.append(st);
+      bg.hidden = false;
+      requestAnimationFrame(() => { bg.classList.add('on'); st.classList.add('on'); });
+      const done = (v) => {
+        bg.classList.remove('on'); st.classList.remove('on');
+        setTimeout(() => { st.remove(); if (!root || !root.classList.contains('on')) bg.hidden = true; }, 250);
+        resolve(v);
+      };
+      st.querySelector('.ksjl-ok').addEventListener('click', () => done(true));
+      st.querySelector('.ksjl-no').addEventListener('click', () => done(false));
+    });
+  }
+  async function api(path, user, method = 'GET', body) {
+    const r = await fetch(path, { method, headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    return r.ok ? r.json().catch(() => ({})) : Promise.reject(new Error('http_' + r.status));
+  }
+  async function checkSignup(user) {
+    if (!user || asked.has(user.uid)) return;
+    asked.add(user.uid);
+    const made = Date.parse((user.metadata && user.metadata.creationTime) || '');
+    if (!made || Date.now() - made > 15 * 60000) return; // 처음 만들어진 계정(15분 안)만 묻는다
+    let flag = ''; try { flag = localStorage.getItem('ksj-consent:' + user.uid) || ''; } catch (_) {}
+    if (flag) return;
+    try { if ((await api('/api/auth/consent', user)).agreed) return; } catch (_) { return; } // 확인 못 하면 묻지 않음
+    close();
+    if (await consentSheet()) {
+      try { await api('/api/auth/consent', user, 'POST', { app }); localStorage.setItem('ksj-consent:' + user.uid, '1'); } catch (_) {}
+      toast('🎉 김실장에 가입했어요. 반가워요!');
+    } else {
+      try { await api('/api/auth/delete-account', user, 'POST'); } catch (_) {}
+      try { await auth.signOut(); } catch (_) {}
+      toast('가입을 취소했어요. 언제든 다시 가입할 수 있어요');
+    }
+  }
+  if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged((u) => { if (u) checkSignup(u); });
 
   return { open, close, google, kakao };
 }
