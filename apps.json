@@ -5,7 +5,7 @@
     {
       "month": "2026-04",
       "slug": "cost-calculator",
-      "name": "원가계산기",
+      "name": "원가 계산기",
       "description": "메뉴별 원가율을 한눈에 계산합니다",
       "url": "/cal/intro",
       "repo": "https://github.com/im-kimsiljang/cost-calculator",

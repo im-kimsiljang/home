@@ -12,7 +12,7 @@
  */
 (function () {
   var SERVICES = [
-    { id: 'cal',   name: '원가계산기',      url: 'https://www.kimsiljang.com/cal/intro' },
+    { id: 'cal',   name: '원가 계산기',      url: 'https://www.kimsiljang.com/cal/intro' },
     { id: 'price', name: '식자재 가격 알림', url: 'https://www.kimsiljang.com/price/intro' },
     { id: 'alba',  name: '알바 관리',        url: 'https://www.kimsiljang.com/alba/intro' },
     { id: 'home',  name: '김실장 홈',        url: 'https://www.kimsiljang.com/' }

@@ -15,9 +15,9 @@
 //   cm.write();     // 글쓰기 창 열기
 //
 // 저장: posts/{id} { uid, author, cat, svc, title, body, createdAt, likes, commentCount }
-//   svc 가 없는 옛 글은 원가계산기('cal') 글로 본다.
+//   svc 가 없는 옛 글은 원가 계산기('cal') 글로 본다.
 //   내 설정은 users/{uid}.community { blocked:[{uid,name}], agreedAt, nick } — 서비스가 달라도 같다.
-//   (옛 원가계산기 값 users/{uid}.data.cmBlocked · cmTermsAgreedAt · communityNick 은 처음 한 번 읽어 온다)
+//   (옛 원가 계산기 값 users/{uid}.data.cmBlocked · cmTermsAgreedAt · communityNick 은 처음 한 번 읽어 온다)
 // 규칙: 사장님은 글 쓰기·고치기·지우기·도움돼요·신고·차단. 댓글과 '김실장 답변'은 운영자만 단다.
 // 구글 플레이·앱스토어 심사: 공개 게시판은 신고·차단·글쓰기 전 약관 동의가 있어야 한다. 빼지 않는다.
 
@@ -106,7 +106,7 @@ textarea.ksjc-field{min-height:150px;resize:vertical;line-height:1.6}
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dateOf = (ms) => { const d = new Date(ms || 0); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
-/** 글의 서비스. 표시가 없는 옛 글은 원가계산기 글 */
+/** 글의 서비스. 표시가 없는 옛 글은 원가 계산기 글 */
 export const svcOf = (p) => (p && SVCS[p.svc] ? p.svc : 'cal');
 /** 계정마다 고정된 4자리 번호 (이름이 겹치지 않게) */
 export function shortNo(uid) {

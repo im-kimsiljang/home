@@ -1,11 +1,11 @@
-// 김실장 공통 상단 표시 — 원가계산기와 같은 "○○ 사장님" 칩 + 톱니(설정) 아이콘.
-// 원가계산기·알바 관리·식자재 가격 알림이 같은 모양, 같은 이름으로 보인다.
+// 김실장 공통 상단 표시 — 원가 계산기와 같은 "○○ 사장님" 칩 + 톱니(설정) 아이콘.
+// 원가 계산기·알바 관리·식자재 가격 알림이 같은 모양, 같은 이름으로 보인다.
 //
 // 쓰는 법 (module 스크립트 안):
 //   import { mountAccountBar } from '/common/account-bar.js?v=1';
 //   const bar = mountAccountBar(document.getElementById('ksjBar'), { auth: fbAuth, login: ksjLogin, onSettings: () => openSettings() });
 //   bar.refresh();  // 가게 이름을 바꾼 뒤 다시 그리기
-// 이름 정하는 순서: 원가계산기에서 정한 별명 → 가게 이름 + "사장님" → 로그인 이름 → "사장님".
+// 이름 정하는 순서: 원가 계산기에서 정한 별명 → 가게 이름 + "사장님" → 로그인 이름 → "사장님".
 // 칩을 누르면 login.account() (계정 창), 로그인 전이면 login.open().
 
 const CSS = `
@@ -51,7 +51,7 @@ export async function saveSharedStore(user, store, app) {
   return (await r.json()).store || null;
 }
 
-/** 원가계산기와 같은 규칙으로 "○○ 사장님" */
+/** 원가 계산기와 같은 규칙으로 "○○ 사장님" */
 export function bossName(user, shared) {
   const p = (shared && shared.profile) || {};
   if (p.name) return p.name;
