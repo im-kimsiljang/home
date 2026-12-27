@@ -1,12 +1,12 @@
 // 김실장 공통 커뮤니티 — 게시판은 하나, 보여 주는 범위만 다르다.
-// 홈(/community/)은 전체 글, 각 서비스는 그 서비스 글만 보여 준다.
+// 홈(/community/)은 전체 탭에서, 각 서비스는 그 서비스 탭에서 시작한다. 탭으로 다른 글도 본다.
 //
 // 쓰는 법 (module 스크립트 안, Firebase 11.6.0):
 //   import { mountCommunity } from '/common/community.js?v=1';
 //   const cm = mountCommunity(document.getElementById('cmBox'), {
 //     app: fbApp, auth: fbAuth,      // initializeApp / getAuth 결과 (app 은 Firebase 앱. 공통 로그인의 app:'price' 같은 서비스 이름이 아니다)
 //     width: 480,                    // 화면(본문) 최대 폭(px). 넓은 화면에서 글쓰기 버튼을 본문 오른쪽 끝에 맞춘다
-//     svc: 'cal',                    // 'cal' | 'alba' | 'price' | 'all'(홈: 탭으로 전체·서비스별·기타)
+//     svc: 'cal',                    // 처음 보여 줄 탭. 'cal' | 'alba' | 'price' | 'all'(홈)
 //     login: ksjLogin,               // /common/login.js 의 mountLogin 결과 (또는 { open() })
 //     toast,                         // (글자) => 안내 표시
 //     fabBottom: 84,                 // 글쓰기 버튼을 바닥에서 얼마나 띄울지(px). 아래 탭이 없으면 24
@@ -128,8 +128,10 @@ let cssDone = false;
 export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) => alert(m), fabBottom = 84, width = 480 } = {}) {
   if (!el) return { refresh() {}, write() {} };
   if (!cssDone) { const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); cssDone = true; }
-  const home = svc === 'all';
-  let tab = home ? 'all' : svc;      // 지금 보는 범위
+  // 어디서 열어도 탭(전체·서비스별·기타)을 보여 준다. 서비스 안에서는 그 서비스 탭에서 시작한다.
+  // 그래서 서비스 화면(위쪽 줄·아래 탭)을 떠나지 않고 전체 글을 볼 수 있다.
+  const home = true;
+  let tab = svc === 'all' || !SVCS[svc] ? 'all' : svc;      // 지금 보는 범위
   let posts = [];                    // 불러온 글 (걸러내기 전)
   let open = new Set();
   let notices = [], noticesOpen = false;
@@ -141,7 +143,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   el.style.setProperty('--ksjc-w', (Number(width) || 480) + 'px'); // 글쓰기 버튼·글쓰기 창이 본문 폭에 맞게
   el.innerHTML = `
     <div class="ksjc-head"><div class="ksjc-title">커뮤니티</div>${home ? '' : '<a class="ksjc-all" href="/community/">전체 글 보기 ›</a>'}</div>
-    ${home ? `<div class="ksjc-tabs" role="tablist">${['all', 'cal', 'alba', 'price', 'free'].map((k) => `<button type="button" data-tab="${k}"${k === 'all' ? ' class="on"' : ''}>${k === 'all' ? '전체' : SVCS[k]}</button>`).join('')}</div>` : ''}
+    ${home ? `<div class="ksjc-tabs" role="tablist">${['all', 'cal', 'alba', 'price', 'free'].map((k) => `<button type="button" data-tab="${k}"${k === tab ? ' class="on"' : ''}>${k === 'all' ? '전체' : SVCS[k]}</button>`).join('')}</div>` : ''}
     <div class="ksjc-notices"></div>
     <div class="ksjc-list"><div class="ksjc-empty">불러오는 중...</div></div>
     <button type="button" class="ksjc-fab" aria-label="글쓰기" style="--ksjc-w:${Number(width) || 480}px;bottom:calc(${Number(fabBottom) || 0}px + env(safe-area-inset-bottom))">
