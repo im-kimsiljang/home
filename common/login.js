@@ -4,7 +4,8 @@
 //
 // 쓰는 법 (module 스크립트 안):
 //   import { mountLogin } from '/common/login.js?v=1';
-//   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, signInWithCustomToken }, toast });
+//   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, OAuthProvider, signInWithCustomToken }, toast });
+//   (OAuthProvider 를 넘기면 Apple 버튼도 보인다)
 //   login.open();           // 로그인 창 열기
 //   login.account({ note }); // 로그인한 뒤 '내 계정' 창 (이름·로그인 방법·로그아웃). note 는 앱마다 덧붙일 안내 한 줄
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
@@ -15,7 +16,9 @@
 
 const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
-const LABEL = { google: 'Google', kakao: '카카오' };
+// Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가 계산기 APPLE_WEB_LOGIN 과 같이)
+const APPLE_WEB_LOGIN = false;
+const LABEL = { google: 'Google', kakao: '카카오', apple: 'Apple' };
 
 const CSS = `
 .ksjl-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9998;opacity:0;transition:opacity .2s}
@@ -31,6 +34,7 @@ const CSS = `
   font-size:15px;font-weight:600;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#111827}
 .ksjl-btn svg{width:20px;height:20px;flex-shrink:0}
 .ksjl-btn.kakao{background:#FEE500;border-color:#FEE500;color:rgba(0,0,0,.85)}
+.ksjl-btn.apple{background:#000;border-color:#000;color:#fff}
 .ksjl-btn[hidden]{display:none}
 .ksjl-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;border-radius:999px;padding:3px 8px;display:none}
 .ksjl-btn.last .ksjl-badge{display:inline-block}
@@ -53,10 +57,12 @@ const CSS = `
 `;
 
 const G_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 7-9.9 7-17z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+const A_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.13 1.74-3.15 1.82-3.2-.99-1.45-2.54-1.65-3.09-1.67-1.31-.13-2.57.78-3.23.78-.67 0-1.69-.76-2.78-.74-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.5.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.19 1.15-2.34 1.17-2.4-.03-.01-2.24-.86-2.25-3.42zM14.25 6.34c.59-.71.98-1.7.87-2.69-.85.03-1.87.56-2.48 1.27-.55.63-1.02 1.63-.89 2.6.94.07 1.9-.48 2.5-1.18z"/></svg>';
 const K_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.48 2 10.77c0 2.77 1.86 5.2 4.66 6.57l-.95 3.5c-.08.3.26.54.52.37l4.17-2.77c.53.07 1.06.1 1.6.1 5.52 0 10-3.48 10-7.77S17.52 3 12 3z"/></svg>';
 
 export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '김실장 로그인', onLogin, app = '' } = {}) {
   const fb = firebase || {};
+  const appleOn = APPLE_WEB_LOGIN && !!fb.OAuthProvider;
   let root = null, bg = null;
 
   function build() {
@@ -70,6 +76,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
       <p>김실장 원가 계산기·알바 관리·식자재 가격 알림을 한 계정으로 써요.<br>이미 쓰고 계셨다면 <b>처음 가입한 방법</b>으로 로그인해 주세요.</p>
       <button class="ksjl-btn" type="button" data-login="google">${G_SVG}Google 계정으로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
       <button class="ksjl-btn kakao" type="button" data-login="kakao" ${KAKAO_LOGIN_ENABLED ? '' : 'hidden'}>${K_SVG}카카오로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
+      <button class="ksjl-btn apple" type="button" data-login="apple" ${appleOn ? '' : 'hidden'}>${A_SVG}Apple로 계속하기<span class="ksjl-badge">지난번에 사용</span></button>
       <div class="ksjl-legal"><a href="/terms/" target="_blank">이용약관</a> · <a href="/privacy/" target="_blank">개인정보처리방침</a><br>처음 오셨다면 다음 화면에서 동의하고 가입해요.</div>`;
     root.querySelector('h3').textContent = title;
     document.body.append(bg, root);
@@ -77,6 +84,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     root.querySelector('.ksjl-x').addEventListener('click', close);
     root.querySelector('[data-login="google"]').addEventListener('click', google);
     root.querySelector('[data-login="kakao"]').addEventListener('click', kakao);
+    root.querySelector('[data-login="apple"]').addEventListener('click', apple);
   }
 
   function open() {
@@ -102,6 +110,27 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
       const code = (e && e.code) || '';
       if (/popup-blocked|operation-not-supported/i.test(code) && fb.signInWithRedirect) {
         remember('google');
+        try { await fb.signInWithRedirect(auth, provider); } catch (_) {}
+      } else if (/account-exists-with-different-credential/.test(code)) {
+        toast('같은 이메일로 가입한 다른 로그인 방법이 있어요. 처음 가입한 방법으로 로그인해 주세요.');
+      } else if (!/popup-closed|cancelled-popup/.test(code)) {
+        toast('로그인하지 못했어요. 다시 시도해 주세요.' + (code ? `\n(${code})` : ''));
+      }
+    }
+  }
+
+  // Apple: Firebase 팝업 (원가 계산기 웹과 같은 방식). 앱에서 firebase.OAuthProvider 를 넘겨야 버튼이 보인다
+  async function apple() {
+    if (!appleOn) return;
+    const provider = new fb.OAuthProvider('apple.com');
+    provider.addScope('email'); provider.addScope('name');
+    try {
+      const r = await fb.signInWithPopup(auth, provider);
+      remember('apple'); close(); onLogin && onLogin(r.user, 'apple');
+    } catch (e) {
+      const code = (e && e.code) || '';
+      if (/popup-blocked|operation-not-supported/i.test(code) && fb.signInWithRedirect) {
+        remember('apple');
         try { await fb.signInWithRedirect(auth, provider); } catch (_) {}
       } else if (/account-exists-with-different-credential/.test(code)) {
         toast('같은 이메일로 가입한 다른 로그인 방법이 있어요. 처음 가입한 방법으로 로그인해 주세요.');
@@ -197,7 +226,10 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     build();
     const name = user.displayName || user.email || '내 계정';
     let how = ''; try { how = localStorage.getItem(LAST_KEY) || ''; } catch (_) {}
-    if (!LABEL[how]) how = (user.providerData || []).some((p) => p && p.providerId === 'google.com') ? 'google' : '';
+    if (!LABEL[how]) {
+      const ids = (user.providerData || []).map((p) => p && p.providerId);
+      how = ids.includes('apple.com') ? 'apple' : ids.includes('google.com') ? 'google' : String(user.uid || '').startsWith('kakao:') ? 'kakao' : '';
+    }
     const st = document.createElement('div');
     st.className = 'ksjl'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '내 계정');
     st.innerHTML = `
@@ -237,5 +269,5 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), title = '�
     });
   }
 
-  return { open, close, google, kakao, account };
+  return { open, close, google, kakao, apple, account, appleEnabled: appleOn };
 }
