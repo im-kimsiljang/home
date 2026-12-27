@@ -1,7 +1,7 @@
 {
   "name": "김실장 - 자영업 사장님들의 AI 비서",
   "short_name": "김실장",
-  "description": "자영업 사장님들의 AI 비서. 원가 계산부터 정책 자금, 알바 관리까지.",
+  "description": "자영업 사장님들의 AI 비서. 원가 계산부터 정책 자금, 알바관리까지.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

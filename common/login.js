@@ -1,4 +1,4 @@
-// 김실장 공통 로그인 창 — 알바 관리·식자재 가격 알림 등 www.kimsiljang.com 아래 앱이 같이 쓴다.
+// 김실장 공통 로그인 창 — 알바관리·식자재 가격알림 등 www.kimsiljang.com 아래 앱이 같이 쓴다.
 // Google(Firebase 팝업) + 카카오(김실장 서버 /api/auth/kakao 가 Firebase 로그인 표를 만들어 줌).
 // 같은 Firebase 프로젝트(kimsiljang-1e06d)라 어느 앱에서 로그인해도 같은 계정이다.
 //
@@ -8,20 +8,20 @@
 //   (OAuthProvider 를 넘기면 Apple 버튼도 보인다)
 //   login.open();           // 로그인 창 열기
 //   login.account();         // 로그인한 뒤 '계정' 창 (이름·이메일·로그인 방법·가게·로그아웃)
-//   login.logout();          // 원가 계산기와 같은 확인 창을 띄우고 로그아웃
-// 모양의 기준은 원가 계산기(cost-calculator/index.html 의 #login-sheet, #account-sheet, .signup-consent)다. 그쪽을 바꾸면 여기 CSS 도 같이 바꾼다.
+//   login.logout();          // 원가계산기와 같은 확인 창을 띄우고 로그아웃
+// 모양의 기준은 원가계산기(cost-calculator/index.html 의 #login-sheet, #account-sheet, .signup-consent)다. 그쪽을 바꾸면 여기 CSS 도 같이 바꾼다.
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
 //
 // 가입: 처음 만들어진 계정이면 '김실장 가입하기' 창(약관 동의 버튼 하나)을 띄운다. 동의는 서버(/api/auth/consent)에
-// 계정 한 곳으로 기록돼서, 원가 계산기·알바 관리·가격 알림 중 한 곳에서 가입하면 다른 앱에서는 다시 묻지 않는다.
+// 계정 한 곳으로 기록돼서, 원가계산기·알바관리·가격알림 중 한 곳에서 가입하면 다른 앱에서는 다시 묻지 않는다.
 // 취소하면 방금 만든 계정을 지우고(/api/auth/delete-account) 로그아웃한다. mountLogin 에 app: 'alba' | 'price' 를 넘긴다.
 
 const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
-// Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가 계산기 APPLE_WEB_LOGIN 과 같이)
+// Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가계산기 APPLE_WEB_LOGIN 과 같이)
 const APPLE_WEB_LOGIN = false;
-// 로그인 방법: 웹·안드로이드 앱은 Google·카카오, 아이폰 앱(Capacitor)은 Google·카카오·Apple (원가 계산기와 같게)
-// 아이폰 앱 여부는 원가 계산기와 같은 sessionStorage 값(kimsiljangApp)으로 이어받는다.
+// 로그인 방법: 웹·안드로이드 앱은 Google·카카오, 아이폰 앱(Capacitor)은 Google·카카오·Apple (원가계산기와 같게)
+// 아이폰 앱 여부는 원가계산기와 같은 sessionStorage 값(kimsiljangApp)으로 이어받는다.
 const IS_IOS_APP = (() => {
   try {
     if (new URLSearchParams(location.search).get('source') === 'ios'
@@ -34,8 +34,8 @@ const iosPlugins = () => (IS_IOS_APP && window.Capacitor && window.Capacitor.Plu
 const FIREBASE_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 // 앱마다 다른 것은 로고·이름·안내 문구뿐
 const APPS = {
-  price: { name: '식자재 가격 알림', logo: '/price/icons/icon-192.png?v=4', desc: '찜한 식자재가 쌀 때 알려드려요.', out: '찜한 식자재와 알림 설정은 안전하게 저장돼 있어서\n다시 로그인하면 그대로 볼 수 있어요.' },
-  alba: { name: '알바 관리', logo: '/alba/icons/icon-192.png', desc: '로그인하면 김실장 AI를 쓸 수 있어요.', out: '알바 기록은 이 기기에 그대로 남아요.' },
+  price: { name: '식자재 가격알림', logo: '/price/icons/icon-192.png?v=4', desc: '찜한 식자재가 쌀 때 알려드려요.', out: '찜한 식자재와 알림 설정은 안전하게 저장돼 있어서\n다시 로그인하면 그대로 볼 수 있어요.' },
+  alba: { name: '알바관리', logo: '/alba/icons/icon-192.png', desc: '로그인하면 김실장 AI를 쓸 수 있어요.', out: '알바 기록은 이 기기에 그대로 남아요.' },
 };
 const DEFAULT_APP = { name: '김실장', logo: '', desc: '김실장 서비스를 한 계정으로 써요.', out: '' };
 const LABEL = { google: 'Google', kakao: '카카오', apple: 'Apple' };
@@ -197,7 +197,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
     }
   }
 
-  // Apple: Firebase 팝업 (원가 계산기 웹과 같은 방식). 앱에서 firebase.OAuthProvider 를 넘겨야 버튼이 보인다
+  // Apple: Firebase 팝업 (원가계산기 웹과 같은 방식). 앱에서 firebase.OAuthProvider 를 넘겨야 버튼이 보인다
   async function apple() {
     if (!appleOn) return;
     const N = iosPlugins().FirebaseAuthentication;
@@ -220,7 +220,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
     }
   }
 
-  // 아이폰 앱의 카카오: 원가 계산기(loginWithKakaoSdk, openKakaoInAppBrowser)와 같은 방식
+  // 아이폰 앱의 카카오: 원가계산기(loginWithKakaoSdk, openKakaoInAppBrowser)와 같은 방식
   // 1) 카카오 부품이 있으면 카카오톡 앱으로, 2) 없으면 아이폰 기본 브라우저 창으로 열고 com.kimsiljang.cal://kakao 로 돌아온다
   const kakaoFail = (why) => toast('카카오 로그인에 실패했어요. 다시 시도해 주세요.' + (why ? `\n(${String(why).slice(0, 40)})` : ''));
   const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -310,7 +310,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
       st.className = 'ksjl ksjl-join'; st.setAttribute('role', 'dialog'); st.setAttribute('aria-modal', 'true'); st.setAttribute('aria-label', '김실장 가입하기');
       st.innerHTML = `
         <div class="ksjl-jt">김실장 가입하기</div>
-        <div class="ksjl-js">처음 오셨네요! 버튼 하나면 가입이 끝나요.<br>원가 계산기·알바 관리·식자재 가격 알림을 이 계정 하나로 써요.</div>
+        <div class="ksjl-js">처음 오셨네요! 버튼 하나면 가입이 끝나요.<br>원가계산기·알바관리·식자재 가격알림을 이 계정 하나로 써요.</div>
         <div class="ksjl-agree">만 14세 이상이며, <a href="/terms/" target="_blank">이용약관</a>과 <a href="/privacy/" target="_blank">개인정보 수집·이용</a>에 동의해요.</div>
         <button class="ksjl-ok" type="button">동의하고 시작하기</button>
         <button class="ksjl-no" type="button">가입하지 않을래요</button>`;
@@ -350,7 +350,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
   }
   if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged((u) => { if (u) checkSignup(u); });
 
-  // ── 로그아웃 (원가 계산기와 같은 확인 창) ──
+  // ── 로그아웃 (원가계산기와 같은 확인 창) ──
   async function logout() {
     if (!confirm('로그아웃할까요?' + (info.out ? '\n\n' + info.out : ''))) return false;
     try { await auth.signOut(); toast('로그아웃했어요'); return true; }
@@ -402,7 +402,7 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
     };
     const first = user.displayName || user.email || '사장님';
     draw(first, [...first][0], user.photoURL);
-    // 원가 계산기에서 정한 별명·사진·업종, 공통 가게 정보로 바꿔 그린다 (상단 칩과 같은 이름)
+    // 원가계산기에서 정한 별명·사진·업종, 공통 가게 정보로 바꿔 그린다 (상단 칩과 같은 이름)
     import('/common/account-bar.js?v=1').then(async (m) => {
       const sh = await m.fetchShared(user);
       if (!sh) return;

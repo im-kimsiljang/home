@@ -1,9 +1,9 @@
 // 김실장 공통 결제 안내 — 유료(프리미엄) 결제 창의 모양과 문구를 서비스마다 똑같이 맞춘다.
-// 모양의 기준은 원가 계산기(cost-calculator/index.html 의 #premium-sheet, .premium-*)다. 그쪽을 바꾸면 여기도 같이 바꾼다.
+// 모양의 기준은 원가계산기(cost-calculator/index.html 의 #premium-sheet, .premium-*)다. 그쪽을 바꾸면 여기도 같이 바꾼다.
 //
 // 쓰는 법 (module 스크립트 안):
 //   import { payOfferHTML, payWon, payAmount, payPeriodOf } from '/common/pay.js?v=2';
-//   title.textContent = '알바 관리';                                 // 창 제목은 서비스 이름만
+//   title.textContent = '알바관리';                                 // 창 제목은 서비스 이름만
 //   body.innerHTML = payOfferHTML({
 //     icon: '/alba/icons/icon-192.png',                              // 그 서비스의 아이콘 (보석 같은 꾸밈 그림은 쓰지 않는다)
 //     sub: '무료 플랜은 …까지만 등록할 수 있어요.<br>프리미엄으로 업그레이드하면 …',   // 믿을 수 있는 글자만 (HTML 그대로 들어간다)
