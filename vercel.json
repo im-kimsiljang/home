@@ -49,6 +49,22 @@
       "destination": "https://v02-public.vercel.app/api/subscribe"
     },
     {
+      "source": "/alba",
+      "destination": "https://alba-manager-gules.vercel.app/alba/"
+    },
+    {
+      "source": "/alba/",
+      "destination": "https://alba-manager-gules.vercel.app/alba/"
+    },
+    {
+      "source": "/alba/:path*",
+      "destination": "https://alba-manager-gules.vercel.app/alba/:path*"
+    },
+    {
+      "source": "/api/alba/:path*",
+      "destination": "https://alba-manager-gules.vercel.app/api/:path*"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api-seven-theta-49.vercel.app/api/:path*"
     },
