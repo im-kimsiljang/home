@@ -98,7 +98,7 @@ const CSS = `
 .ksjl .ksjl-ic svg{width:18px;height:18px}
 .ksjl .ksjl-lb{flex:1;font-size:14px;font-weight:500;white-space:nowrap}
 .ksjl .ksjl-vl{min-width:0;margin-left:12px;font-size:13px;color:#9096a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ksjl .ksjl-out{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#e63946;color:#fff;font-size:15px;font-weight:700}
+.ksjl .ksjl-out{display:block;width:100%;padding:16px;border:0;border-radius:14px;background:#5b6072;color:#fff;font-size:15px;font-weight:700}
 .ksjl .ksjl-out:disabled{opacity:.6}
 `;
 

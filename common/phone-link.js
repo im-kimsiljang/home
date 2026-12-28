@@ -32,7 +32,8 @@ const CSS = `
 .ksjph label{display:block;font-size:14px;font-weight:500}
 .ksjph label span{color:#9096a8;font-weight:400}
 .ksjph-in{display:flex;gap:8px;margin-top:10px}
-.ksjph-in input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #dfe2ea;border-radius:10px;background:#fff;color:#1a1a2e;font:inherit;font-size:16px}
+.ksjph-in input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #dfe2ea;border-radius:10px;background:#fff;color:#1a1a2e;font:inherit;font-size:15px;font-weight:400}
+.ksjph-in input::placeholder{color:#b8bdcb}
 .ksjph-in input:focus{outline:2px solid #3b5fff;outline-offset:-1px}
 .ksjph-in button{flex-shrink:0;height:44px;padding:0 16px;border:0;border-radius:10px;background:#3b5fff;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ksjph-in button:disabled{opacity:.5}
