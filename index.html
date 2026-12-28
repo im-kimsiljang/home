@@ -97,6 +97,18 @@
   .featured-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
   .featured-arrow { color: var(--ink-mute); font-size: 22px; flex-shrink: 0; }
   .featured-card + .featured-card { margin-top: 14px; }
+  /* 원가계산기 예시 화면 (체험 화면 /cal/?demo=1 로 간다) */
+  .featured-card--stack { display: block; }
+  .featured-main { display: flex; align-items: center; gap: 18px; text-decoration: none; color: inherit; }
+  .featured-peek { margin-top: 18px; background: var(--primary-soft); border-radius: 16px; padding: 14px 14px 12px; }
+  .peek-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .peek-shot { display: block; border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); aspect-ratio: 3 / 4; transition: transform 0.2s; }
+  .peek-shot:hover { transform: translateY(-2px); }
+  .peek-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .peek-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .peek-note { font-size: 12px; color: var(--ink-mute); font-weight: 500; }
+  .peek-btn { font-size: 13px; font-weight: 700; color: #fff; background: var(--primary); padding: 9px 16px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
+  .peek-btn:hover { filter: brightness(1.08); }
   .featured-name { flex-wrap: wrap; row-gap: 4px; }
   .featured-title { white-space: nowrap; }
   .featured-sub {
@@ -193,6 +205,9 @@
     .hero-character { width: 200px; margin-bottom: 16px; }
     .featured-card { padding: 20px 20px; }
     .featured-icon { width: 48px; height: 48px; font-size: 24px; }
+    .peek-shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
+    .peek-shots::-webkit-scrollbar { display: none; }
+    .peek-shot { flex: 0 0 46%; scroll-snap-align: start; }
     .product-card { padding: 16px 18px; }
     .inquiry-card { padding: 24px 20px; }
     .inq-row { grid-template-columns: 1fr; gap: 0; }
@@ -212,15 +227,28 @@
 </div>
 
 <div class="featured">
-  <a class="featured-card" href="/cal/intro">
-    <div class="featured-icon"><img src="/icons/emoji/abacus.svg?v=1" alt="주판" width="36" height="36" loading="lazy"></div>
-    <div class="featured-body">
-      <div class="featured-name">원가계산기 <span class="badge badge-mobile">Mobile</span></div>
-      <div class="featured-desc">영수증 사진 한 장으로 식자재 단가 정리, 메뉴 원가·원가율 자동 계산</div>
-      <div class="featured-sub">얼마나 남는건지, 메뉴 가격은 제대로 받고 있는건지 어려우시죠?<br>메뉴마다 원가와 원가율을 한눈에 보여드려요.</div>
+  <div class="featured-card featured-card--stack">
+    <a class="featured-main" href="/cal/intro">
+      <div class="featured-icon"><img src="/icons/emoji/abacus.svg?v=1" alt="주판" width="36" height="36" loading="lazy"></div>
+      <div class="featured-body">
+        <div class="featured-name">원가계산기 <span class="badge badge-mobile">Mobile</span></div>
+        <div class="featured-desc">영수증 사진 한 장으로 식자재 단가 정리, 메뉴 원가·원가율 자동 계산</div>
+        <div class="featured-sub">얼마나 남는건지, 메뉴 가격은 제대로 받고 있는건지 어려우시죠?<br>메뉴마다 원가와 원가율을 한눈에 보여드려요.</div>
+      </div>
+      <div class="featured-arrow">→</div>
+    </a>
+    <div class="featured-peek">
+      <div class="peek-shots">
+        <a class="peek-shot" href="/cal/?demo=1" rel="nofollow"><img src="/cal/intro-img/ingredients.webp" alt="원가계산기 식자재 관리 예시 화면" width="780" height="1688" loading="lazy"></a>
+        <a class="peek-shot" href="/cal/?demo=1" rel="nofollow"><img src="/cal/intro-img/menus.webp" alt="원가계산기 메뉴 원가 예시 화면" width="780" height="1688" loading="lazy"></a>
+        <a class="peek-shot" href="/cal/?demo=1" rel="nofollow"><img src="/cal/intro-img/menu-rate.webp" alt="원가계산기 메뉴 원가율 예시 화면" width="780" height="1688" loading="lazy"></a>
+      </div>
+      <div class="peek-foot">
+        <span class="peek-note">예시 화면이에요</span>
+        <a class="peek-btn" href="/cal/?demo=1" rel="nofollow">예시 가게 둘러보기</a>
+      </div>
     </div>
-    <div class="featured-arrow">→</div>
-  </a>
+  </div>
   <a class="featured-card" href="/price/intro">
     <div class="featured-icon"><img src="/icons/emoji/shopping-cart.svg?v=1" alt="쇼핑카트" width="36" height="36" loading="lazy"></div>
     <div class="featured-body">
