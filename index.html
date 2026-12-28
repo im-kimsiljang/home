@@ -68,6 +68,15 @@
   }
 
   /* ── HERO ── */
+  .site-head { position: sticky; top: 0; z-index: 50; background: rgba(253,253,253,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #eef0f5; padding-top: env(safe-area-inset-top); }
+  .site-head-in { max-width: 860px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .site-brand { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; display: flex; align-items: center; min-height: 44px; }
+  .site-nav { display: flex; align-items: center; gap: 4px; }
+  .site-nav a { font-size: 15px; font-weight: 600; color: var(--ink-soft); text-decoration: none; padding: 0 12px; min-height: 44px; display: flex; align-items: center; border-radius: 10px; }
+  .site-nav a:hover { background: #f2f4f8; color: var(--ink); }
+  #services, #community, #inquiry { scroll-margin-top: 72px; }
+  html { scroll-behavior: smooth; }
+  @media (max-width: 520px) { .site-head-in { padding: 0 12px 0 20px; height: 52px; } .site-nav a { font-size: 14px; padding: 0 9px; } }
   .hero {
     text-align: center;
     padding: 80px 24px 48px;
@@ -219,6 +228,17 @@
 </head>
 <body>
 
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="site-brand" href="/">김실장</a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="#services">서비스</a>
+      <a href="/community/">커뮤니티</a>
+      <a href="#inquiry">문의</a>
+    </nav>
+  </div>
+</header>
+
 <div class="hero">
   <img class="hero-character" src="/icons/character-hero-2d.png?v=2" alt="김실장 캐릭터" width="240" height="360">
   <div class="hero-brand">KIM. SILJANG</div>
@@ -226,7 +246,7 @@
   <p class="hero-sub">자영업 사장님들의 AI 비서<br>원가 계산부터 사장님에게 필요한 다양한 서비스 제공</p>
 </div>
 
-<div class="featured">
+<div class="featured" id="services">
   <div class="featured-card featured-card--stack">
     <a class="featured-main" href="/cal/intro">
       <div class="featured-icon"><img src="/icons/emoji/abacus.svg?v=1" alt="주판" width="36" height="36" loading="lazy"></div>
