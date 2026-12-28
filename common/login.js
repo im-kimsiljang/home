@@ -7,7 +7,7 @@
 //   const login = mountLogin({ auth: fbAuth, firebase: { signInWithPopup, signInWithRedirect, GoogleAuthProvider, OAuthProvider, signInWithCustomToken }, toast });
 //   (OAuthProvider 를 넘기면 Apple 버튼도 보인다)
 //   login.open();           // 로그인 창 열기
-//   login.account();         // 로그인한 뒤 '계정' 창 (이름·이메일·로그인 방법·가게·로그아웃)
+//   login.account();         // 로그인한 뒤 '계정' 창 (이름·이메일·로그인 방법·가게·휴대폰 번호(선택)·로그아웃)
 //   login.logout();          // 원가계산기와 같은 확인 창을 띄우고 로그아웃
 // 모양의 기준은 원가계산기(cost-calculator/index.html 의 #login-sheet, #account-sheet, .signup-consent)다. 그쪽을 바꾸면 여기 CSS 도 같이 바꾼다.
 // 카카오에서 돌아오면(#kakao_token=…) mountLogin 이 알아서 로그인을 마친다. 로그인 결과는 앱의 onAuthStateChanged 로 받는다.
@@ -378,8 +378,14 @@ export function mountLogin({ auth, firebase, toast = (m) => alert(m), onLogin, a
       <div class="ksjl-body">
         <div class="ksjl-me"><div class="ksjl-ava"></div><div class="ksjl-who"><b></b><span></span></div><div class="ksjl-how" role="img" hidden></div></div>
         <div class="ksjl-rows" hidden></div>
+        <div class="ksjl-phone"></div>
       </div>
       <div class="ksjl-foot"><button class="ksjl-out" type="button">로그아웃</button></div>`;
+    // 휴대폰 번호 (선택): 다른 방법으로 로그인한 내 계정을 찾아 하나로 합친다 (/common/phone-link.js)
+    import('/common/phone-link.js?v=1').then((m) => m.mountPhoneLink({
+      el: st.querySelector('.ksjl-phone'), auth, toast, appleWeb: APPLE_WEB_LOGIN,
+      onSwitch: fb.signInWithCustomToken ? (token) => fb.signInWithCustomToken(auth, token) : undefined,
+    })).catch(() => {});
     // 이름·이메일·가게 정보는 사용자가 정한 값이라 textContent 로만 넣는다
     const draw = (name, initial, photo, store = {}) => {
       const ava = st.querySelector('.ksjl-ava'); ava.textContent = initial;
