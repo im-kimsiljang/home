@@ -21,6 +21,10 @@
       "destination": "https://cost-calculator-eight-nu.vercel.app/api/auth/:path*"
     },
     {
+      "source": "/api/inquiry/:path*",
+      "destination": "https://cost-calculator-eight-nu.vercel.app/api/inquiry/:path*"
+    },
+    {
       "source": "/api/admin/:path*",
       "destination": "https://cost-calculator-eight-nu.vercel.app/api/admin/:path*"
     },
