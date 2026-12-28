@@ -44,7 +44,7 @@ const CSS = `
 .ksjl-bg{position:fixed;inset:0;background:rgba(15,20,45,.45);z-index:9998;opacity:0;transition:opacity .22s}
 .ksjl-bg.on{opacity:1}
 .ksjl,.ksjl *{box-sizing:border-box}
-.ksjl{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;
+.ksjl{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:480px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;
   background:#f5f6fa;border-radius:22px 22px 0 0;z-index:9999;transition:transform .28s cubic-bezier(.22,.8,.28,1);
   font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15px;line-height:1.55;color:#1a1a2e;text-align:left;word-break:keep-all;letter-spacing:normal}
 .ksjl.on{transform:translate(-50%,0)}
