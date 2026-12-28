@@ -60,7 +60,7 @@ export const payAmount = ({ price, yearPrice, period } = {}) => (period === 'yea
 /** 자동결제 한 줄 (기능 목록의 마지막 줄) */
 export const payBillingLine = (price, period) => `${period === 'year' ? '매년' : '매월'} ${payWon(price)} 자동 결제 · 언제든 해지`;
 /** 결제 버튼 위 안내. termsUrl 은 우리 약관 주소만 넣는다 */
-export const payNoteHTML = (termsUrl, period) => `카드를 등록하면 바로 결제되고, ${period === 'year' ? '365일마다 자동으로 결제돼요. 다음 결제 7일 전에 메일로 알려 드려요.' : '30일마다 자동으로 결제돼요.'}<br>부가세 포함이고 언제든 해지할 수 있어요. 결제하면 <a href="${esc(termsUrl)}" target="_blank" rel="noopener">이용약관</a>의 정기결제·환불 조건에 동의하는 것으로 봐요.`;
+export const payNoteHTML = (termsUrl, period) => `${period === 'year' ? '365일마다 자동 결제 · 7일 전 메일 안내 · 부가세 포함' : '30일마다 자동 결제 · 부가세 포함'}<br>결제하면 <a href="${esc(termsUrl)}" target="_blank" rel="noopener">이용약관</a>에 동의하게 돼요.`;
 /** 월간·연간 칸을 눌렀으면 'month' | 'year', 아니면 '' */
 export const payPeriodOf = (e) => { const b = e && e.target && e.target.closest ? e.target.closest('[data-ksjp-period]') : null; return b ? b.dataset.ksjpPeriod : ''; };
 
