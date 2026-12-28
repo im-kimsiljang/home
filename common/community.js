@@ -25,13 +25,6 @@ const FS_URL = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js'
 
 export const SVCS = { cal: '원가계산', alba: '알바관리', price: '가격알림', free: '기타' };
 const CATS = { question: '질문', tip: '정보 나눔', request: '바라는 기능' };
-const EMPTY = {
-  all: '아직 글이 없어요.<br>궁금한 점이나 가게 운영 노하우를 처음으로 나눠 주세요.',
-  cal: '아직 글이 없어요.<br>궁금한 점이나 원가 관리 노하우를 처음으로 나눠 주세요.',
-  alba: '아직 글이 없어요.<br>알바 채용·급여·근무 관리 이야기를 처음으로 나눠 주세요.',
-  price: '아직 글이 없어요.<br>식자재 가격과 장보기 이야기를 처음으로 나눠 주세요.',
-  free: '아직 글이 없어요.<br>그 밖의 가게 이야기를 편하게 처음으로 남겨 주세요.',
-};
 
 const CSS = `
 .ksjc{--p:#3b5fff;--ps:#eef2ff;--ink:#1a1a2e;--soft:#4a4a6a;--mute:#9096a8;--bg:#f5f6fa;--sf:#fff;--rule:#eaecf2;
@@ -278,7 +271,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
           </div>
         </div>
       </div>`;
-    }).join('') : `<div class="ksjc-empty">${EMPTY[tab] || EMPTY.all}</div>`;
+    }).join('') : ''; // 글이 없으면 아무 말도 넣지 않는다 (글쓰기 버튼이 있으니 안내가 필요 없다)
     if (my.blocked.length) html += `<button type="button" class="ksjc-more" data-act="unblock">차단한 사용자 ${my.blocked.length}명 · 차단 풀기</button>`;
     listEl.innerHTML = html;
   }
