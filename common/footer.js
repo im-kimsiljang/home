@@ -15,6 +15,7 @@
     { id: 'cal',   name: '원가계산기',      url: 'https://www.kimsiljang.com/cal/intro' },
     { id: 'price', name: '식자재 가격알림', url: 'https://www.kimsiljang.com/price/intro' },
     { id: 'alba',  name: '알바관리',        url: 'https://www.kimsiljang.com/alba/intro' },
+    { id: 'community', name: '커뮤니티', url: 'https://www.kimsiljang.com/community/' },
     { id: 'home',  name: '김실장 홈',        url: 'https://www.kimsiljang.com/' }
   ];
 
