@@ -19,7 +19,7 @@
 const LAST_KEY = 'ksj-last-login';
 const KAKAO_LOGIN_ENABLED = true;
 // Apple 웹 로그인: Apple 개발자 콘솔 Services ID + Firebase Apple 설정이 끝나야 켠다 (원가계산기 APPLE_WEB_LOGIN 과 같이)
-const APPLE_WEB_LOGIN = false;
+const APPLE_WEB_LOGIN = true;
 // 로그인 방법: 웹·안드로이드 앱은 Google·카카오, 아이폰 앱(Capacitor)은 Google·카카오·Apple (원가계산기와 같게)
 // 아이폰 앱 여부는 원가계산기와 같은 sessionStorage 값(kimsiljangApp)으로 이어받는다.
 const IS_IOS_APP = (() => {
