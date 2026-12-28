@@ -110,14 +110,14 @@
   /* 원가계산기 예시 화면 (체험 화면 /cal/?demo=1 로 간다) */
   .featured-card--stack { display: block; }
   .featured-main { display: flex; align-items: center; gap: 18px; text-decoration: none; color: inherit; }
-  .featured-peek { margin-top: 18px; background: var(--primary-soft); border-radius: 16px; padding: 14px 14px 12px; }
+  .featured-peek { margin-top: 18px; background: var(--primary-soft); border-radius: 16px; padding: 14px; }
   .peek-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .peek-shot { display: block; border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); aspect-ratio: 3 / 4; transition: transform 0.2s; }
   .peek-shot:hover { transform: translateY(-2px); }
   .peek-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .peek-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+  .peek-foot { display: flex; align-items: center; justify-content: center; margin-top: 18px; } /* 버튼은 예시 화면 상자 밖, 아래 가운데 */
   .peek-note { font-size: 12px; color: var(--ink-mute); font-weight: 500; }
-  .peek-btn { font-size: 13px; font-weight: 700; color: #fff; background: var(--primary); padding: 9px 16px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
+  .peek-btn { font-size: 14px; font-weight: 700; color: #fff; background: var(--primary); padding: 11px 24px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
   .peek-btn:hover { filter: brightness(1.08); }
   .featured-name { flex-wrap: wrap; row-gap: 4px; }
   .featured-title { white-space: nowrap; }
@@ -218,6 +218,7 @@
     .peek-shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
     .peek-shots::-webkit-scrollbar { display: none; }
     .peek-shot { flex: 0 0 46%; scroll-snap-align: start; }
+    .peek-foot { margin-top: 16px; }
     .product-card { padding: 16px 18px; }
     .inquiry-card { padding: 24px 20px; }
     .inq-row { grid-template-columns: 1fr; gap: 0; }
@@ -264,9 +265,9 @@
         <a class="peek-shot" href="/cal/?demo=1" rel="nofollow"><img src="/cal/intro-img/menus.webp" alt="원가계산기 메뉴 원가 예시 화면" width="780" height="1688" loading="lazy"></a>
         <a class="peek-shot" href="/cal/?demo=1" rel="nofollow"><img src="/cal/intro-img/menu-rate.webp" alt="원가계산기 메뉴 원가율 예시 화면" width="780" height="1688" loading="lazy"></a>
       </div>
-      <div class="peek-foot">
-        <a class="peek-btn" href="/cal/?demo=1" rel="nofollow">예시 가게 둘러보기</a>
-      </div>
+    </div>
+    <div class="peek-foot">
+      <a class="peek-btn" href="/cal/?demo=1" rel="nofollow">예시 가게 둘러보기</a>
     </div>
   </div>
 </div>
