@@ -29,6 +29,20 @@
   .top a.brand{color:#1a1a2e;text-decoration:none;font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
   .top a.brand{min-width:40px;min-height:40px}.top a.brand svg{width:24px;height:24px;color:#1a1a2e}
   main{max-width:480px;margin:0 auto;padding:20px 16px 110px;min-height:60vh}
+  /* PC(넓은 화면): 김실장 홈과 같은 헤더 — 김실장 | 사장님의 AI 비서 · 서비스 · 커뮤니티 · 문의. 휴대폰·앱에서는 뒤로 가기 화살표만 */
+  .site-brand,.site-nav{display:none}
+  @media (min-width:721px){
+    .top{background:rgba(253,253,253,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #eef0f5}
+    .top-in{max-width:860px;padding:0 24px;height:56px;min-height:0;justify-content:flex-start;gap:4px}
+    .top a.brand{display:none}
+    .site-brand{display:flex;align-items:center;min-height:44px;margin-right:auto;font-size:18px;font-weight:800;letter-spacing:-.02em;color:#1a1a2e;text-decoration:none}
+    .site-tag{font-size:14px;font-weight:500;color:#9096a8;letter-spacing:0;margin-left:10px;padding-left:10px;border-left:1px solid #e3e6ee}
+    .site-nav{display:flex;align-items:center;gap:4px;margin-right:8px}
+    .site-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;font-size:15px;font-weight:600;color:#4a4a6a;text-decoration:none}
+    .site-nav a:hover{background:#f2f4f8;color:#1a1a2e}
+    .site-nav a[aria-current]{color:#3b5fff}
+    main{max-width:720px;padding:32px 24px 110px}
+  }
   .lead{font-size:14px;color:#4a4a6a;margin:-8px 0 16px}
   footer{text-align:center;color:#6b7280;font-size:13px;padding:20px 16px 40px;line-height:1.9}
   footer a{color:#4a4a6a;text-decoration:none}
@@ -54,6 +68,8 @@ function ksjBack() {
 <body>
 <div class="top"><div class="top-in">
   <a class="brand" href="/" aria-label="이전 화면으로" onclick="return ksjBack()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a>
+  <a class="site-brand" href="/">김실장<span class="site-tag">사장님의 AI 비서</span></a>
+  <nav class="site-nav" aria-label="주요 메뉴"><a href="/#services">서비스</a><a href="/community/" aria-current="page">커뮤니티</a><a href="/#inquiry">문의</a></nav>
   <div id="ksjBar"></div>
 </div></div>
 
