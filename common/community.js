@@ -124,7 +124,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   // 서비스 안(cal·alba·price)에서는 탭 없이 그 서비스 글만. 탭은 김실장 홈 커뮤니티(svc='all')에서만.
   const home = svc === 'all' || !SVCS[svc];
   let tab = svc === 'all' || !SVCS[svc] ? 'all' : svc;      // 지금 보는 범위
-  let posts = [];                    // 불러온 글 (걸러내기 전)
+  let posts = [], loaded = false;    // 불러온 글 (걸러내기 전), 한 번이라도 받아 왔는지
   let open = new Set();
   let notices = [], noticesOpen = false;
   let my = { blocked: [], agreedAt: 0, nick: '' }, myUid = null, shared = null;
@@ -188,10 +188,13 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
       my = c ? { blocked: Array.isArray(c.blocked) ? c.blocked : [], agreedAt: c.agreedAt || 0, nick: c.nick || '' }
         : { blocked: Array.isArray(old.cmBlocked) ? old.cmBlocked : [], agreedAt: old.cmTermsAgreedAt || 0, nick: String(old.communityNick || '').slice(0, 16) };
     } catch (_) {}
-    try {
-      const r = await fetch('/api/auth/store', { headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken() } });
-      if (r.ok && uid() === u) { const j = await r.json(); shared = { store: j.store || null, profile: j.profile || {} }; }
-    } catch (_) {}
+    // 가게 이름(글쓴이 기본 이름에만 쓴다)은 기다리지 않는다 — 서버 응답이 늦어도 공지와 글이 먼저 보이게
+    (async () => {
+      try {
+        const r = await fetch('/api/auth/store', { headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken() } });
+        if (r.ok && uid() === u) { const j = await r.json(); shared = { store: j.store || null, profile: j.profile || {} }; }
+      } catch (_) {}
+    })();
   }
   async function saveMine() {
     const u = uid();
@@ -221,12 +224,13 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   // ── 글 목록 ──
   async function refresh() {
     if (!(await ready())) { listEl.innerHTML = '<div class="ksjc-empty">인터넷에 연결하면 볼 수 있어요.</div>'; return; }
+    loadNotices(); // 공지는 로그인 정보를 기다리지 않고 먼저 띄운다
     await loadMine();
-    loadNotices();
     try {
       const snap = await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('createdAt', 'desc'), F.limit(200)));
       posts = [];
       snap.forEach((d) => posts.push({ id: d.id, ...d.data() }));
+      loaded = true;
       render();
     } catch (e) {
       console.warn('[community] load failed', e && e.code);
@@ -433,7 +437,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   } else fab.classList.add('show');
 
   // 로그인·로그아웃하면 내 글 표시와 차단 목록이 달라진다
-  if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged(() => { if (posts.length || F) loadMine().then(render); });
+  if (auth && typeof auth.onAuthStateChanged === 'function') auth.onAuthStateChanged(() => { if (posts.length || F) loadMine().then(() => { if (loaded) render(); }); });
 
   return { refresh, write, setTab, get tab() { return tab; } };
 }
