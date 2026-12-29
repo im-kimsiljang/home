@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://kimsiljang.com/sitemap.xml
+Sitemap: https://www.kimsiljang.com/sitemap.xml

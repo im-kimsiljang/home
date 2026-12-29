@@ -6,7 +6,7 @@
 
 김실장은 **자영업자에게 필요한 도구를 매달 하나씩** 만들어 올리는 프로젝트입니다.
 
-- 라이브 사이트: https://kimsiljang.com
+- 라이브 사이트: https://www.kimsiljang.com (`kimsiljang.com` 은 여기로 넘어간다 — 대표 주소·사이트맵은 모두 `www` 로 적는다)
 - 조직: https://github.com/im-kimsiljang
 
 ## 레포 구조
