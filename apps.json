@@ -23,7 +23,7 @@
     {
       "month": "2026-12",
       "slug": "toast",
-      "name": "토스트 알바하기",
+      "name": "토스트 가게 알바하기",
       "description": "철판 앞 알바생이 되어 60초 동안 주문대로 굽는 토스트 가게 게임",
       "url": "/toast/intro/",
       "repo": "https://github.com/im-kimsiljang/home",

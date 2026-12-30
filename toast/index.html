@@ -6,21 +6,21 @@
 <meta name="theme-color" content="#F0552B">
 <meta name="description" content="철판 앞 알바생이 되어 60초 동안 주문대로 토스트를 굽는 무료 게임. 설치 없이 바로 할 수 있어요.">
 <link rel="canonical" href="https://www.kimsiljang.com/toast/">
-<link rel="manifest" href="/toast/manifest.json?v=2">
-<link rel="icon" type="image/png" href="/toast/icon-192.png?v=4">
-<link rel="apple-touch-icon" href="/toast/apple-touch-icon.png?v=4">
+<link rel="manifest" href="/toast/manifest.json?v=3">
+<link rel="icon" type="image/png" href="/toast/icon-192.png?v=5">
+<link rel="apple-touch-icon" href="/toast/apple-touch-icon.png?v=5">
 <meta property="og:type" content="website">
-<meta property="og:title" content="토스트 알바하기">
-<meta property="og:description" content="주문대로 굽고, 빨리 내고, 팁까지. 설치 없이 바로 하는 60초 토스트 가게 알바 게임.">
+<meta property="og:title" content="토스트 가게 알바하기">
+<meta property="og:description" content="주문대로 굽고, 빨리 내고, 팁까지. 설치 없이 바로 하는 60초 토스트 굽기 게임.">
 <meta property="og:url" content="https://www.kimsiljang.com/toast/">
 <meta property="og:site_name" content="김실장">
-<meta property="og:image" content="https://www.kimsiljang.com/toast/icon-512.png?v=4">
+<meta property="og:image" content="https://www.kimsiljang.com/toast/icon-512.png?v=5">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-491LX0XP5E"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-491LX0XP5E');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@800&family=Jua&display=swap">
-<title>토스트 알바하기 — 김실장 토스트</title>
+<title>토스트 가게 알바하기 — 김실장 토스트</title>
 <style>
 :root{--ink:#3B2416;--cream:#FFF6E5;--tomato:#F0552B;--butter:#FFC83D;--sub:#9A7B5F}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -287,7 +287,7 @@ svg{display:block}
   </div>
 
   <div class="overlay" id="start">
-    <div class="gtitle">토스트 알바하기</div>
+    <div class="gtitle">토스트 가게 알바하기</div>
     <div id="hero"></div>
     <div class="sign"><b>김실장 토스트</b><span id="s-day">알바 1일차</span></div>
     <h2 id="s-tip">철판 앞에 섰습니다. 주문 들어와요!</h2>
@@ -420,6 +420,20 @@ function clown(mood,wrap,K){
     '<path d="'+['M6.900 13.900c.7 3.200 5.500 3.200 6.200 0z','M7.700 15.200h4.600','M7.700 16c.9-1.500 3.700-1.500 4.600 0'][mood]+'"'+(mood===0?' fill="#E8432E"':'')+ln(1.2)+'/>'+
     '<circle cx="10" cy="12" r="1.500" fill="#F0442B"'+ln(.9)+'/><circle cx="9.600" cy="11.600" r=".4" fill="#fff"/></g>');
 }
+/* 도깨비: 노란 외뿔, 삐죽삐죽 붉은 머리, 민트색 얼굴, 작은 송곳니 */
+function goblin(mood,wrap,K){
+  function ln(w){return ' stroke="'+K+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"'}
+  var skin=mood===2?'#7CC9B4':'#9BE0C4';
+  return wrap('<path d="M4.200 10.600L.9 8.700c-.1 2.500.9 4.500 3 5.300zM15.800 10.600l3.300-1.900c.1 2.500-.9 4.500-3 5.300z" fill="'+skin+'"'+ln(1.300)+'/>'+
+    '<circle cx="10" cy="12.200" r="6.600" fill="'+skin+'"'+ln(1.400)+'/>'+
+    '<path d="M7.500 6.500C7.500 3.900 8.600 1.900 10.900.7c1.700 1.700 2.100 3.700 1.600 5.800z" fill="#FFC83D"'+ln(1.300)+'/><path d="M8.900 3.500l3 .8" stroke="#E08A1E" stroke-width=".9" stroke-linecap="round"/>'+
+    '<path d="M3.300 11.200C2.600 9.800 2.700 8.300 3.200 7l1.500.600.300-2.400 1.900 1 1.100-1.700L10 6l2-1.500 1.100 1.700 1.900-1 .300 2.400 1.500-.600c.5 1.300.6 2.800-.1 4.200-.8-1.200-1.700-2-2.800-2.400l-1.300.900-1.300-1.200L10 9.600 8.700 8.500 7.400 9.700l-1.300-.900c-1.100.400-2 1.200-2.800 2.400z" fill="#E8512E"'+ln(1.200)+'/>'+
+    '<circle cx="5.700" cy="14.300" r="1.150" fill="#FF9E8F"/><circle cx="14.300" cy="14.300" r="1.150" fill="#FF9E8F"/>'+
+    (mood===0?'<path d="M6.400 12.300c.4-1.200 1.900-1.200 2.300 0M11.300 12.300c.4-1.200 1.900-1.200 2.300 0"'+ln(1.200)+'/>':'<circle cx="7.500" cy="12" r="1.050" fill="'+K+'"/><circle cx="12.500" cy="12" r="1.050" fill="'+K+'"/>')+
+    (mood===2?'<path d="M6 10.200l2.200.800M14 10.200l-2.200.800"'+ln(1.100)+'/>':'')+
+    (mood===0?'<path d="M7 14.300c.6 3.200 5.400 3.200 6 0z" fill="#B5301A"'+ln(1.100)+'/><path d="M7.900 14.600l.7 1.200.7-1.200zM10.700 14.600l.7 1.200.7-1.200z" fill="#fff"/>':
+     '<path d="'+(mood===1?'M7.700 15.200h4.600':'M7.700 16c.9-1.300 3.700-1.300 4.600 0')+'"'+ln(1.200)+'/>'));
+}
 function face(mood,kind){ /* 0 좋음, 1 보통, 2 뾰로통 · kind: PEOPLE·ANIMALS·sage */
   var K='#3B2416',S1=' stroke="'+K+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
   function wrap(x){return '<svg class="face pet" viewBox="0 0 20 20" fill="none">'+x+'</svg>'}
@@ -451,6 +465,7 @@ function face(mood,kind){ /* 0 좋음, 1 보통, 2 뾰로통 · kind: PEOPLE·AN
   if(kind==='baby') return wrap(head+'<path d="M10 4.700c-1.700-1.900-.2-3.800 1.500-3.200 1.300.5 1.100 2.100 0 2.300" stroke="#6B3E26" stroke-width="1.400" stroke-linecap="round"/><circle cx="5.400" cy="13.400" r="1.500" fill="#F9A7A0"/><circle cx="14.600" cy="13.400" r="1.500" fill="#F9A7A0"/>'+eyes+brows+(mood===0?'<ellipse cx="10" cy="14.400" rx="1.500" ry="1.300" fill="#C0563F" stroke="'+K+'" stroke-width="1.200"/>':mouth));
   if(kind==='sage') return sage(mood,wrap,K);
   if(kind==='clown') return clown(mood,wrap,K);
+  if(kind==='goblin') return goblin(mood,wrap,K);
   if(kind==='pelican') return pelican(mood,wrap,K);
   if(kind==='boss') return wrap(head+'<path d="M4 9.400c-.4-4 2.400-6.400 6-6.400s6.400 2.400 6 6.400c-2.200-1.500-9.800-1.500-12 0z" fill="#2B2019"'+S1+'/><rect x="4.400" y="9.700" width="5" height="2.900" rx="1.100" fill="'+K+'"/><rect x="10.600" y="9.700" width="5" height="2.900" rx="1.100" fill="'+K+'"/><path d="M3.600 10.600h12.800" stroke="'+K+'" stroke-width="1.200"/><path d="M13.600 13.800l1.700 1.700M14 15.300l.9-.9" stroke="#C0563F" stroke-width="1" stroke-linecap="round"/>'+mouth);
   var c0=['#FFD66B','#FFC04D','#FF8F70'][mood];
@@ -516,7 +531,7 @@ function applyPending(){
   if(d>DAY){DAY=d;try{localStorage.setItem('toastDay',String(DAY))}catch(e){}}
   pushRecord(); /* 이 기기 기록이 더 높으면 계정에도 올린다 */
 }
-window.toastFaces=function(){return PEOPLE.concat(ANIMALS,'sage').map(function(k){return [0,1,2].map(function(m){return face(m,k)}).join('')}).join('<br>')};
+window.toastFaces=function(){return PEOPLE.concat(ANIMALS,'sage','goblin').map(function(k){return [0,1,2].map(function(m){return face(m,k)}).join('')}).join('<br>')};
 window.toastGame={
   record:record,
   /* 계정에 저장된 기록을 받아 더 높은 쪽으로 맞춘다. 판이 도는 중이면 끝난 뒤에 맞춘다 */
@@ -537,7 +552,7 @@ var S; /* 게임 상태 */
 function reset(){
   S={on:false,t:ROUND,elapsed:0,spawn:0.4,uid:0,tickets:[],
      stack:[],closed:false,cook:0,burnt:false,stackCost:0,
-     rev:0,cost:0,waste:0,extra:0,served:0,lost:0,combo:0,maxCombo:0,tips:0,nBurn:0,nTrash:0,nWrong:0,nTwist:0,nExtra:0,nPet:0,nSage:0,byMenu:{},c:conf(DAY),hit:false};
+     rev:0,cost:0,waste:0,extra:0,served:0,lost:0,combo:0,maxCombo:0,tips:0,nBurn:0,nTrash:0,nWrong:0,nTwist:0,nExtra:0,nPet:0,nSage:0,nGob:0,byMenu:{},c:conf(DAY),hit:false};
   $('dayinfo').innerHTML='<span>'+DAY+'일차</span><span>목표 <b>'+won(S.c.goal)+'</b></span>';$('moneypill').classList.remove('goal');
   $('stack').innerHTML='';$('stack').className='';
   [].slice.call(document.querySelectorAll('.ticket')).forEach(function(e){e.remove()});
@@ -628,7 +643,7 @@ $('pack').addEventListener('click',function(){
     /* 팁: 웃는 손님이면 300원, 연속으로 맞히면 100원씩 더(최대 500원) */
     var tip=(best.mood===0?300:0)+Math.min(500,100*(S.combo-1));
     S.rev+=best.price+tip;S.tips+=tip;S.served++;S.extra+=bestExtra;
-    S.byMenu[best.menu.name]=(S.byMenu[best.menu.name]||0)+1;if(best.tag)S.nTwist++;if(ANIMALS.indexOf(best.kind)>=0)S.nPet++;if(best.kind==='sage')S.nSage++;if(bestExtra)S.nExtra++;
+    S.byMenu[best.menu.name]=(S.byMenu[best.menu.name]||0)+1;if(best.tag)S.nTwist++;if(ANIMALS.indexOf(best.kind)>=0)S.nPet++;if(best.kind==='sage')S.nSage++;if(best.kind==='goblin')S.nGob++;if(bestExtra)S.nExtra++;
     say('+'+won(best.price)+(tip?' · 팁 +'+won(tip):'')+(S.combo>=2?' · '+S.combo+'연속!':''),'good');
     removeTicket(best,'ok');
     if(!S.hit&&S.rev>=S.c.goal){S.hit=true;$('moneypill').classList.add('goal');say('목표 달성! 계속 팔아요!','good')}
@@ -655,13 +670,14 @@ function twist(menu,C){
   if(C.sauceFirst)o.push({tag:'소스 먼저',ord:'first'});
   return o[Math.floor(Math.random()*o.length)];
 }
-/* 손님: 여학생이 제일 자주(다른 사람의 두 배쯤) 온다. 동물은 일곱에 한 번쯤, 산신령은 아주 가끔. 시험용: ?pet=girl */
+/* 손님: 여학생이 제일 자주(다른 사람의 두 배쯤) 온다. 동물은 일곱에 한 번쯤, 산신령·도깨비는 아주 가끔. 시험용: ?pet=girl */
 var PEOPLE=['girl','boy','univ','worker','ajumma','grandma','baby','boss','clown'],ANIMALS=['cat','dog','pelican'],LASTP='';
 function pet(){
   var f=qs.get('pet');if(f)return f;
   var r=Math.random(),k;
   if(r<.15)return ANIMALS[Math.floor(r/.05)];
   if(r<.19)return 'sage';
+  if(r<.23)return 'goblin';
   do{k=PEOPLE[Math.max(0,Math.floor(Math.random()*(PEOPLE.length+1.4)-1.4))]}while(k===LASTP);
   LASTP=k;return k;
 }
@@ -796,6 +812,7 @@ function diary(){
   if(S.maxCombo>=5)d.push(S.maxCombo+'연속 성공! 손이 안 보였다는 목격담이 있어요.');
   else if(S.maxCombo>=3)d.push(S.maxCombo+'연속 성공! 리듬 탔다, 리듬 탔어.');
   if(S.nSage)d.push('산신령님이 다녀가셨어요. 오늘 운수 대통!');
+  if(S.nGob)d.push('도깨비가 다녀갔어요. 금 나와라 뚝딱, 매출 나와라 뚝딱!');
   if(S.nPet)d.push('동물 손님 '+S.nPet+'마리가 다녀갔어요. 동네에 소문난 맛집!');
   if(S.nBurn>=2)d.push('토스트 '+S.nBurn+'개가 숯이 됐어요. 불맛 장인의 길을 걷는 중!');
   else if(S.nBurn===1)d.push('하나 태웠지만 괜찮아요. 탄 냄새도 가게의 멋!');

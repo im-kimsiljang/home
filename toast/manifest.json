@@ -1,6 +1,6 @@
 {
-  "name": "토스트 알바하기",
-  "short_name": "토스트 알바하기",
+  "name": "토스트 가게 알바하기",
+  "short_name": "토스트 알바",
   "description": "철판 앞 알바생이 되어 60초 동안 주문대로 토스트를 굽는 게임. 설치 없이 바로 할 수 있어요.",
   "start_url": "/toast/",
   "scope": "/toast/",

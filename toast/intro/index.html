@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>토스트 알바하기 | 60초 토스트 가게 알바 게임</title>
+<title>토스트 가게 알바하기 | 60초 토스트 굽기 게임</title>
 <meta name="description" content="철판 앞 알바생이 되어 60초 동안 주문대로 토스트를 굽는 무료 게임. 설치 없이, 로그인 없이 바로 한 판 할 수 있어요.">
 <link rel="canonical" href="https://www.kimsiljang.com/toast/intro/">
-<meta property="og:title" content="토스트 알바하기 — 60초 토스트 가게 알바 게임">
+<meta property="og:title" content="토스트 가게 알바하기 — 60초 토스트 굽기 게임">
 <meta property="og:description" content="주문대로 굽고, 빨리 내고, 팁까지. 설치 없이 바로 하는 무료 게임.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.kimsiljang.com/toast/intro/">
 <meta property="og:site_name" content="김실장">
 <meta name="theme-color" content="#F0552B">
-<link rel="icon" type="image/png" href="/toast/icon-192.png?v=4">
-<meta property="og:image" content="https://www.kimsiljang.com/toast/icon-512.png?v=4">
+<link rel="icon" type="image/png" href="/toast/icon-192.png?v=5">
+<meta property="og:image" content="https://www.kimsiljang.com/toast/icon-512.png?v=5">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-491LX0XP5E"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-491LX0XP5E');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=Jua&display=swap">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"토스트 알바하기는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 전부 무료예요. 결제도 광고도 없어요."}},
+{"@type":"Question","name":"토스트 가게 알바하기는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 전부 무료예요. 결제도 광고도 없어요."}},
 {"@type":"Question","name":"설치하거나 로그인해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 설치 없이, 로그인 없이 바로 시작할 수 있어요."}},
 {"@type":"Question","name":"기록은 어디에 남나요?","acceptedAnswer":{"@type":"Answer","text":"몇 일차까지 갔는지와 최고 기록이 지금 쓰는 기기에 저장돼요. 다음에 열면 이어서 할 수 있어요."}},
 {"@type":"Question","name":"PC에서도 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 휴대폰 세로 화면에 맞춰 만들었지만 PC에서 마우스로도 할 수 있어요."}}
@@ -37,7 +37,7 @@
   .wrap{max-width:980px;margin:0 auto;padding:0 22px}
   header{position:sticky;top:0;z-index:20;background:rgba(255,246,229,.94);backdrop-filter:blur(6px);border-bottom:2.5px solid var(--ink)}
   header .wrap{display:flex;align-items:center;gap:18px;height:60px}
-  .logo{display:flex;align-items:center;gap:8px;font-size:20px;text-decoration:none}
+  .logo{display:flex;align-items:center;gap:8px;font-size:20px;text-decoration:none;white-space:nowrap}
   .logo svg{width:34px;height:auto}
   nav{display:flex;gap:16px;font-size:14px}
   nav a{text-decoration:none;color:var(--sub)}
@@ -46,7 +46,7 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:18px;background:var(--tomato);color:var(--cream);font-size:20px;text-decoration:none;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
   .btn:hover{background:var(--tomato-d)}
   .btn:active{transform:translateY(4px);box-shadow:none}
-  .btn.sm{height:40px;padding:0 16px;font-size:15px;border-radius:13px;box-shadow:0 3px 0 var(--ink)}
+  .btn.sm{white-space:nowrap;flex:none;height:40px;padding:0 16px;font-size:15px;border-radius:13px;box-shadow:0 3px 0 var(--ink)}
   .btn.ghost{background:var(--paper);color:var(--ink)}
   .btn.ghost:hover{background:#fff}
   .btn.butter{background:var(--butter);color:var(--ink)}
@@ -138,6 +138,7 @@
     .days .day:last-child{grid-column:1/-1}
     section{padding:48px 0}
   }
+  @media (max-width:400px){header .wrap{gap:8px}.logo{font-size:18px;gap:6px}.logo svg{width:28px}header .btn.sm{padding:0 12px}}
   @media (prefers-reduced-motion:reduce){.hero-art svg{animation:none}}
 </style>
 </head>
@@ -145,7 +146,7 @@
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#top"><svg viewBox="0 0 200 120" fill="none"><use href="#toast"/></svg>토스트 알바하기</a>
+    <a class="logo" href="#top"><svg viewBox="0 0 200 120" fill="none"><use href="#toast"/></svg>토스트 가게 알바하기</a>
     <nav aria-label="섹션 바로 가기">
       <a href="#how">하는 법</a>
       <a href="#fun">재미</a>
@@ -182,7 +183,7 @@
     <div class="wrap">
       <div class="hero-text">
         <span class="sign">김실장 토스트 · 알바 구함</span>
-        <h1>토스트<br>알바하기</h1>
+        <h1>토스트 가게<br>알바하기</h1>
         <p>철판 앞에 선 알바생이 되어 60초 동안 주문대로 굽고, 빨리 내고, 팁까지 챙겨 보세요.</p>
         <div class="cta-row">
           <a class="btn butter" href="/toast/">바로 한 판 하기</a>
