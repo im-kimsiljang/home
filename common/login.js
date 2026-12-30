@@ -35,6 +35,7 @@ const FIREBASE_AUTH_URL = 'https://www.gstatic.com/firebasejs/11.6.0/firebase-au
 // 앱마다 다른 것은 로고·이름·안내 문구뿐
 const APPS = {
   price: { name: '식자재 가격알림', logo: '/price/icons/icon-192.png?v=4', desc: '찜한 식자재가 쌀 때 알려드려요.', out: '찜한 식자재와 알림 설정은 안전하게 저장돼 있어서\n다시 로그인하면 그대로 볼 수 있어요.' },
+  toast: { name: '토스트 알바하기', logo: '/toast/icon-192.png?v=4', desc: '로그인하면 게임 기록이 계정에 저장돼요.', out: '게임 기록은 이 기기에 그대로 남아요.' },
   alba: { name: '알바관리', logo: '/alba/icons/icon-192.png', desc: '김실장 계정으로 로그인해 주세요.', out: '알바 기록은 이 기기에 그대로 남아요.' },
 };
 const DEFAULT_APP = { name: '김실장', logo: '', desc: '김실장 서비스를 한 계정으로 써요.', out: '' };

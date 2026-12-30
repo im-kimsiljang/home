@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>토스트 알바하기 | 60초 토스트 가게 알바 게임</title>
+<meta name="description" content="철판 앞 알바생이 되어 60초 동안 주문대로 토스트를 굽는 무료 게임. 설치 없이, 로그인 없이 바로 한 판 할 수 있어요.">
+<link rel="canonical" href="https://www.kimsiljang.com/toast/intro/">
+<meta property="og:title" content="토스트 알바하기 — 60초 토스트 가게 알바 게임">
+<meta property="og:description" content="주문대로 굽고, 빨리 내고, 팁까지. 설치 없이 바로 하는 무료 게임.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.kimsiljang.com/toast/intro/">
+<meta property="og:site_name" content="김실장">
+<meta name="theme-color" content="#F0552B">
+<link rel="icon" type="image/png" href="/toast/icon-192.png?v=4">
+<meta property="og:image" content="https://www.kimsiljang.com/toast/icon-512.png?v=4">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-491LX0XP5E"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-491LX0XP5E');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&family=Jua&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"토스트 알바하기는 무료인가요?","acceptedAnswer":{"@type":"Answer","text":"네, 전부 무료예요. 결제도 광고도 없어요."}},
+{"@type":"Question","name":"설치하거나 로그인해야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 설치 없이, 로그인 없이 바로 시작할 수 있어요."}},
+{"@type":"Question","name":"기록은 어디에 남나요?","acceptedAnswer":{"@type":"Answer","text":"몇 일차까지 갔는지와 최고 기록이 지금 쓰는 기기에 저장돼요. 다음에 열면 이어서 할 수 있어요."}},
+{"@type":"Question","name":"PC에서도 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 휴대폰 세로 화면에 맞춰 만들었지만 PC에서 마우스로도 할 수 있어요."}}
+]}
+</script>
+<style>
+  :root{--ink:#3B2416;--cream:#FFF6E5;--paper:#FFFDF7;--tomato:#F0552B;--tomato-d:#D9431C;--butter:#FFC83D;--sub:#9A7B5F;--sand:#FFE9C4;--leaf:#A9D56C}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Gothic A1","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:500;color:var(--ink);background:var(--cream);line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,.jua,.btn,.logo,.chip{font-family:"Jua","Gothic A1",sans-serif;font-weight:400;letter-spacing:-.5px}
+  a{color:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,246,229,.94);backdrop-filter:blur(6px);border-bottom:2.5px solid var(--ink)}
+  header .wrap{display:flex;align-items:center;gap:18px;height:60px}
+  .logo{display:flex;align-items:center;gap:8px;font-size:20px;text-decoration:none}
+  .logo svg{width:34px;height:auto}
+  nav{display:flex;gap:16px;font-size:14px}
+  nav a{text-decoration:none;color:var(--sub)}
+  nav a:hover{color:var(--tomato)}
+  .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:18px;background:var(--tomato);color:var(--cream);font-size:20px;text-decoration:none;border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+  .btn:hover{background:var(--tomato-d)}
+  .btn:active{transform:translateY(4px);box-shadow:none}
+  .btn.sm{height:40px;padding:0 16px;font-size:15px;border-radius:13px;box-shadow:0 3px 0 var(--ink)}
+  .btn.ghost{background:var(--paper);color:var(--ink)}
+  .btn.ghost:hover{background:#fff}
+  .btn.butter{background:var(--butter);color:var(--ink)}
+
+  /* 맨 위 */
+  .hero{position:relative;background:var(--tomato);color:var(--cream);border-bottom:2.5px solid var(--ink);overflow:hidden}
+  .hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,246,229,.13) 0 60px,transparent 60px 120px)}
+  .hero .wrap{position:relative;display:flex;align-items:center;gap:40px;padding-top:54px;padding-bottom:64px}
+  .hero-text{flex:1;min-width:0}
+  .sign{display:inline-block;padding:5px 14px 6px;border-radius:12px;background:var(--butter);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-family:"Jua",sans-serif;font-size:15px;transform:rotate(-2deg)}
+  .hero h1{margin-top:18px;font-size:clamp(44px,8vw,76px);line-height:1.08;text-shadow:0 4px 0 var(--ink)}
+  .hero p{margin-top:16px;font-size:18px;max-width:420px}
+  .hero .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .hero .tiny{margin-top:14px;font-size:13.5px;opacity:.9}
+  .hero-art{flex:none;width:300px}
+  .hero-art svg{width:100%;height:auto;filter:drop-shadow(0 8px 0 rgba(59,36,22,.35));animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+  .scallop{position:relative;height:22px;margin-top:-2.5px;background:radial-gradient(circle at 20px 0,var(--tomato) 19px,var(--ink) 19px 21.5px,transparent 22px) 0 0/40px 22px repeat-x}
+
+  section{padding:64px 0}
+  section.alt{background:var(--sand);border-top:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink)}
+  .eyebrow{font-family:"Jua",sans-serif;color:var(--tomato);font-size:16px}
+  h2{font-size:clamp(28px,5vw,40px);line-height:1.2;margin-top:4px}
+  .lead{margin-top:10px;color:var(--sub);font-size:16px}
+  .center{text-align:center}
+
+  /* 하는 법 */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+  .card{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:0 4px 0 var(--ink);padding:22px 20px}
+  .step .num{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--butter);border:2.5px solid var(--ink);font-family:"Jua",sans-serif;font-size:17px}
+  .step .pic{height:96px;display:flex;align-items:center;justify-content:center;margin:6px 0 10px}
+  .step .pic svg{height:100%;width:auto}
+  .step h3{font-size:21px}
+  .step p{margin-top:4px;font-size:14.5px;color:#6b5240}
+
+  /* 재미 */
+  .funs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:30px}
+  .fun{display:flex;gap:16px;align-items:flex-start}
+  .fun .ico{flex:none;width:58px;height:58px;border-radius:16px;background:var(--butter);border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:"Jua",sans-serif;font-size:24px}
+  .fun:nth-child(2) .ico{background:var(--leaf)}.fun:nth-child(3) .ico{background:#F28F8A}.fun:nth-child(4) .ico{background:#BFE3F5}
+  .fun h3{font-size:20px}
+  .fun p{font-size:14.5px;color:#6b5240;margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{display:inline-block;padding:3px 10px 4px;border-radius:9px;background:var(--tomato);color:var(--cream);font-size:13px;border:2px solid var(--ink)}
+  .chip.dark{background:var(--ink)}
+
+  /* 일차 */
+  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:30px}
+  .day{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 3px 0 var(--ink)}
+  .day b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:19px;color:var(--tomato)}
+  .day span{display:block;font-size:13px;margin-top:2px;line-height:1.35}
+
+  /* 등급 */
+  .grades{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+  .grade{padding:8px 18px 9px;border-radius:14px;background:var(--butter);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-family:"Jua",sans-serif;font-size:19px}
+  .grade:nth-child(odd){transform:rotate(-2deg)}.grade:nth-child(even){transform:rotate(1.5deg)}
+  .grade:last-child{background:var(--tomato);color:var(--cream)}
+  .diary{max-width:460px;margin:34px auto 0;text-align:left}
+  .diary h3{font-size:15px;color:var(--sub);text-align:center;margin-bottom:6px}
+  .diary p{position:relative;padding:5px 0 0 18px;font-size:15px}
+  .diary p:before{content:"";position:absolute;left:3px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--tomato)}
+
+  /* FAQ */
+  .faq{max-width:680px;margin:26px auto 0}
+  details{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:0 18px;margin-top:12px}
+  summary{cursor:pointer;list-style:none;padding:15px 0;font-family:"Jua",sans-serif;font-size:18px;display:flex;justify-content:space-between;gap:10px}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";color:var(--tomato);font-size:22px;line-height:1}
+  details[open] summary:after{content:"−"}
+  details p{padding:0 0 16px;font-size:15px;color:#6b5240}
+
+  .final{background:var(--ink);color:var(--cream);text-align:center;padding:70px 0}
+  .final h2{color:var(--butter)}
+  .final p{margin-top:10px;opacity:.85}
+  .final .btn{margin-top:24px;box-shadow:0 4px 0 #000}
+  .more{display:block;margin-top:22px;font-size:13.5px;opacity:.7}
+
+  footer{background:var(--cream);border-top:2.5px solid var(--ink);padding:26px 0 34px;font-size:12.5px;color:var(--sub);line-height:1.7}
+  footer .links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px;font-size:13.5px;color:var(--ink)}
+
+  @media (max-width:780px){
+    nav{display:none}
+    .hero .wrap{flex-direction:column-reverse;text-align:center;gap:14px;padding-top:34px;padding-bottom:48px}
+    .hero-art{width:200px}
+    .hero p{margin-left:auto;margin-right:auto}
+    .hero .cta-row{justify-content:center}
+    .steps,.funs{grid-template-columns:1fr}
+    .days{grid-template-columns:repeat(2,1fr)}
+    .days .day:last-child{grid-column:1/-1}
+    section{padding:48px 0}
+  }
+  @media (prefers-reduced-motion:reduce){.hero-art svg{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 200 120" fill="none"><use href="#toast"/></svg>토스트 알바하기</a>
+    <nav aria-label="섹션 바로 가기">
+      <a href="#how">하는 법</a>
+      <a href="#fun">재미</a>
+      <a href="#days">일차</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="btn sm" href="/toast/">바로 한 판</a>
+  </div>
+</header>
+
+<!-- 게임과 같은 토스트 그림 (직접 그린 SVG) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="toast" viewBox="0 0 200 120">
+    <g stroke="#3B2416" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="4" y="92" width="192" height="24" rx="10" fill="#E9B366"/>
+      <path d="M10 90c0-7 8-10 20-10h140c12 0 20 3 20 10 0 5-6 6-12 6H22c-6 0-12-1-12-6z" fill="#FFFDF5"/>
+      <ellipse cx="58" cy="88" rx="12" ry="4.500" fill="#FFB21E" stroke-width="2"/>
+      <rect x="12" y="68" width="176" height="14" rx="7" fill="#F28F8A"/>
+      <path d="M6 58h188v9h-30l-8 12-8-12H60l-7 9-7-9H6z" fill="#FFD23F"/>
+      <path d="M12 59c-6-8 2-14 10-11 4-6 14-6 18 0 5-5 15-5 19 0 5-5 15-5 19 0 5-5 15-5 19 0 5-5 15-5 19 0 5-5 15-5 19 0 4-6 14-6 18 0 8-3 16 3 10 11z" fill="#A9D56C"/>
+      <path d="M22 43c10-8 16 8 26 0s16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0" stroke-width="10" fill="none"/>
+      <path d="M22 43c10-8 16 8 26 0s16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0 16 8 26 0" stroke="#F0552B" stroke-width="5.500" fill="none"/>
+      <rect x="4" y="16" width="192" height="24" rx="10" fill="#E9B366"/>
+      <path d="M62 27l-5 8M100 27l-5 8M138 27l-5 8" stroke="#B9742C" stroke-width="3.500" fill="none"/>
+    </g>
+    <rect x="12" y="20" width="176" height="5" rx="2.500" fill="#F6D08A"/>
+    <rect x="12" y="96" width="176" height="5" rx="2.500" fill="#F6D08A"/>
+  </symbol>
+</svg>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <span class="sign">김실장 토스트 · 알바 구함</span>
+        <h1>토스트<br>알바하기</h1>
+        <p>철판 앞에 선 알바생이 되어 60초 동안 주문대로 굽고, 빨리 내고, 팁까지 챙겨 보세요.</p>
+        <div class="cta-row">
+          <a class="btn butter" href="/toast/">바로 한 판 하기</a>
+          <a class="btn ghost" href="#how">어떻게 해요?</a>
+        </div>
+        <div class="tiny">무료 · 설치 없음 · 로그인 없이 바로</div>
+      </div>
+      <div class="hero-art"><svg viewBox="0 0 200 120" fill="none" role="img" aria-label="계란·햄·치즈·양배추가 들어간 토스트"><use href="#toast"/></svg></div>
+    </div>
+  </div>
+  <div class="scallop" aria-hidden="true"></div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">하는 법</div>
+        <h2>딱 세 가지만 하면 돼요.</h2>
+      </div>
+      <div class="steps">
+        <div class="card step">
+          <span class="num">1</span>
+          <div class="pic"><svg viewBox="0 0 120 100" fill="none" stroke="#3B2416" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><path d="M10 12h100" /><rect x="22" y="14" width="76" height="78" rx="8" fill="#FFFDF7"/><circle cx="60" cy="13" r="6" fill="#F0552B"/><path d="M34 36h40M34 50h20" /><rect x="60" y="43" width="28" height="14" rx="5" fill="#F0552B"/><circle cx="40" cy="74" r="8" fill="#FFC83D"/><path d="M36.500 72.500v.5M43.500 72.500v.5M36.500 77c2 2 5 2 7 0" stroke-width="2"/><path d="M56 74h30" stroke="#4caf6a" stroke-width="6"/></svg></div>
+          <h3>주문표 보기</h3>
+          <p>“계란 2개”, “소스 빼고” 같은 딱지까지 잘 봐요. 손님 얼굴이 웃고 있을 때 내면 더 좋아요.</p>
+        </div>
+        <div class="card step">
+          <span class="num">2</span>
+          <div class="pic"><svg viewBox="0 0 200 120" fill="none"><use href="#toast"/></svg></div>
+          <h3>쌓고 굽기</h3>
+          <p>식빵 → 속재료 → 식빵 순서로 올려요. 노릇하게 익을 때까지 잠깐만 기다려요.</p>
+        </div>
+        <div class="card step">
+          <span class="num">3</span>
+          <div class="pic"><svg viewBox="0 0 120 100" fill="none" stroke="#3B2416" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h64l-7 54H35z" fill="#FFF6E5"/><path d="M44 38V30a16 16 0 0 1 32 0v8"/><circle cx="92" cy="26" r="15" fill="#FFC83D"/><path d="M86 21l3 10 3-8 3 8 3-10" stroke-width="2"/><path d="M48 62c4 6 20 6 24 0" /></svg></div>
+          <h3>포장하고 팁 받기</h3>
+          <p>딱 좋게 익었을 때 포장! 빨리 내면 팁이 붙고, 연속으로 맞히면 더 붙어요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="fun">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">이런 재미가 있어요</div>
+        <h2>한 판만 하려다<br>세 판 하게 돼요.</h2>
+      </div>
+      <div class="funs">
+        <div class="card fun">
+          <div class="ico">×5</div>
+          <div><h3>연속 성공과 팁</h3><p>틀리지 않고 이어 가면 “5연속!”이 뜨고 팁이 쌓여요. 손이 빨라질수록 신나요.</p></div>
+        </div>
+        <div class="card fun">
+          <div class="ico">+</div>
+          <div><h3>까다로운 주문</h3><p>날이 갈수록 손님 입맛이 다양해져요.</p>
+            <div class="tags"><span class="chip">계란 2개</span><span class="chip">치즈 추가</span><span class="chip">햄 2장</span><span class="chip">소스 먼저</span><span class="chip dark">소스 빼고</span><span class="chip dark">양배추 빼고</span></div></div>
+        </div>
+        <div class="card fun">
+          <div class="ico">★</div>
+          <div><h3>별 세 개 도전</h3><p>하루 목표를 넘기면 다음 날로 출근해요. 넉넉히 넘길수록 별이 하나씩 더 붙어요.</p></div>
+        </div>
+        <div class="card fun">
+          <div class="ico">✎</div>
+          <div><h3>오늘의 알바 일지</h3><p>판이 끝나면 방금 한 판만 보고 한마디씩 평가해 줘요. 태워도, 틀려도 웃겨요.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="days">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">알바 일차</div>
+        <h2>출근할수록 가게가 바빠져요.</h2>
+        <p class="lead">몇 일차까지 갔는지는 기기에 남아서, 다음에 이어서 출근해요.</p>
+      </div>
+      <div class="days">
+        <div class="day"><b>1일차</b><span>메뉴 두 가지로<br>천천히 시작</span></div>
+        <div class="day"><b>2일차</b><span>스페셜 토스트<br>등장</span></div>
+        <div class="day"><b>3일차</b><span>매콤 토스트 등장<br>소스를 맨 먼저!</span></div>
+        <div class="day"><b>4일차</b><span>왕치즈 토스트와<br>“소스 빼고” 주문</span></div>
+        <div class="day"><b>5일차부터</b><span>점심 러시!<br>새 메뉴도 계속 나와요</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap center">
+      <div class="eyebrow">오늘의 알바 등급</div>
+      <h2>나는 어떤 알바일까?</h2>
+      <div class="grades">
+        <span class="grade">첫날 도망각</span>
+        <span class="grade">수습 3일차</span>
+        <span class="grade">주말 알바 고정</span>
+        <span class="grade">사장님이 붙잡는 알바</span>
+        <span class="grade">시급 협상 가능</span>
+      </div>
+      <div class="card diary">
+        <h3>오늘의 알바 일지 (예시)</h3>
+        <p>5연속 성공! 손이 안 보였다는 목격담이 있어요.</p>
+        <p>주문에 없던 신메뉴를 1개 개발했어요. 창의력 만점!</p>
+        <p>손님 2명은 버스 시간이 급했대요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">FAQ</div>
+        <h2>자주 묻는 것</h2>
+      </div>
+      <div class="faq">
+        <details open><summary>무료인가요?</summary><p>네, 전부 무료예요. 결제도 광고도 없어요.</p></details>
+        <details><summary>설치하거나 로그인해야 하나요?</summary><p>아니요. 설치 없이, 로그인 없이 바로 시작할 수 있어요.</p></details>
+        <details><summary>기록은 어디에 남나요?</summary><p>몇 일차까지 갔는지와 최고 기록이 지금 쓰는 기기에 저장돼요. 다음에 열면 이어서 할 수 있어요.</p></details>
+        <details><summary>PC에서도 할 수 있나요?</summary><p>네. 휴대폰 세로 화면에 맞춰 만들었지만 PC에서 마우스로도 할 수 있어요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>사장님이 기다리고 있어요.</h2>
+      <p>60초면 한 판. 오늘의 알바, 출근해 볼까요?</p>
+      <a class="btn butter" href="/toast/">1일차 출근하기</a>
+      <a class="more" href="/cal/intro">진짜 우리 가게 메뉴가 궁금하다면 · 김실장 원가계산기 →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="/terms/">이용약관</a>
+      <a href="/privacy/">개인정보처리방침</a>
+      <a href="/cal/intro">원가계산기</a>
+      <a href="/price/intro">식자재 가격알림</a>
+      <a href="/alba/intro">알바관리</a>
+      <a href="/">김실장 홈</a>
+    </div>
+    <div>상호: 우공이산 · 대표: 김경임 · 사업자등록번호: 521-35-01599 · 통신판매업신고: 2025-서울송파-2294</div>
+    <div>사업장주소: 서울특별시 송파구 중대로 207, 2층 201-J465호 · 이메일: kim@yumyum.im</div>
+    <div style="margin-top:8px;">© 2026 우공이산 · All rights reserved.</div>
+  </div>
+</footer>
+</body>
+</html>
