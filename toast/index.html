@@ -475,6 +475,7 @@ function won(n){return n.toLocaleString('ko-KR')+'원'}
 
 var qs=new URLSearchParams(location.search);
 var ROUND=Math.min(60,Math.max(5,parseInt(qs.get('sec'),10)||60)); /* 시험용: ?sec=15 */
+var LAST=Math.min(5,ROUND/4); /* 끝나기 이만큼 전(초)부터는 새 손님이 오지 않는다 */
 var READY=2.5, BURN=14.0, MAXFILL=8, MAXTICKETS=3;
 
 /* 레벨 = 알바 N일차. 날이 갈수록 메뉴·추가 주문이 늘고 손님이 빨라진다 */
@@ -711,7 +712,7 @@ function spawn(){
 function drawHud(){
   $('timepill').classList.toggle('hurry',S.on&&S.t<=10);$('moneypill').classList.toggle('big',S.rev>=100000);
   $('timefill').style.transform='scaleX('+Math.max(0,S.t/ROUND)+')';
-  $('timetext').textContent=Math.max(0,Math.ceil(S.t))+'초';
+  $('timetext').textContent=S.t>0?Math.ceil(S.t)+'초':'마감!';
   $('moneyv').textContent=won(S.rev);
   
 }
@@ -760,7 +761,7 @@ function frame(now){
   S.t-=dt;S.elapsed+=dt;
   /* 손님 */
   S.spawn-=dt;
-  if(S.spawn<=0){
+  if(S.spawn<=0&&S.t>LAST){
     if(S.tickets.length<MAXTICKETS){spawn();S.spawn=S.c.spawn-0.8*(S.elapsed/ROUND)}
     else S.spawn=0.5;
   }
@@ -777,12 +778,17 @@ function frame(now){
     if(!S.burnt&&S.cook>=BURN){S.burnt=true;S.nBurn++;S.combo=0;$('stack').classList.add('burnt');say('앗, 탔어요!','bad')}
   }
   drawHud();drawCook();
-  if(S.t<=0)return finish();
+  /* 마감: 0초가 되어도 남은 손님은 끝까지 받는다. 손님이 다 끝나면 그때 마친다 */
+  if(S.t<=0&&!S.close&&S.tickets.length){S.close=true;say('마감 시간! 남은 손님만 챙겨요','good')}
+  if(S.t<=LAST&&!S.tickets.length){
+    S.on=false;S.t=0;drawHud();$('noorder').textContent='오늘 손님 끝! 수고했어요';
+    setTimeout(finish,1100);return;
+  }
   requestAnimationFrame(frame);
 }
 
 function start(){
-  reset();setBurn(S.c.burn);S.on=true;
+  reset();setBurn(S.c.burn);S.on=true;$('noorder').textContent='손님을 기다리는 중…';
   $('start').hidden=true;$('result').hidden=true;
   if(DAY>1)say(S.c.tip,'good');
   last=performance.now();requestAnimationFrame(frame);
