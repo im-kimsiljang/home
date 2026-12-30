@@ -50,10 +50,10 @@ svg{display:block}
 #timefill{height:100%;width:100%;background:var(--tomato);border-radius:8px;transform-origin:left}
 
 /* 주문표 */
-#orders{flex:none;position:relative;height:190px;padding:38px 10px 0;display:flex;gap:10px;align-items:flex-start;
+#orders{flex:none;position:relative;height:202px;padding:50px 10px 0;display:flex;gap:10px;align-items:flex-start;
   background:repeating-linear-gradient(90deg,transparent 0 45px,#F3DDB6 45px 47px),repeating-linear-gradient(0deg,transparent 0 42px,#F3DDB6 42px 44px)}
-#orders::before{content:"";position:absolute;left:0;right:0;top:32px;height:3px;background:var(--ink)}
-#dayinfo{position:absolute;left:14px;right:14px;top:3px;display:flex;justify-content:space-between;align-items:baseline;font-size:20px;line-height:26px}
+#orders::before{content:"";position:absolute;left:0;right:0;top:44px;height:3px;background:var(--ink)}
+#dayinfo{position:absolute;left:14px;right:14px;top:11px;display:flex;justify-content:space-between;align-items:baseline;font-size:20px;line-height:26px}
 #dayinfo b{font-weight:400;color:var(--tomato);font-size:22px}
 #moneypill.goal{background:var(--butter)}
 #moneypill.big{font-size:17px}
@@ -81,7 +81,7 @@ svg{display:block}
 #records .sub{flex:none;width:100%}
 #records .big{margin-top:16px}
 .restart{margin-top:16px;padding:6px;font-size:14px;color:var(--cream);opacity:.8;text-decoration:underline}
-#orders .empty{position:absolute;left:0;right:0;top:80px;text-align:center;font-size:14px;color:var(--sub)}
+#orders .empty{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:14px;color:var(--sub)}
 .ticket{flex:1 1 0;min-width:0;max-width:calc((100% - 20px)/3);height:144px;display:flex;flex-direction:column;justify-content:space-between;background:#FFFDF7;border:2.5px solid var(--ink);border-radius:10px;padding:12px 7px 8px;box-shadow:0 3px 0 var(--ink);position:relative;animation:tin .28s cubic-bezier(.2,1.4,.5,1)}
 .ticket::before{content:"";position:absolute;left:50%;top:-10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--tomato);border:2px solid var(--ink)}
 .ticket.out{animation:tout .35s ease-in forwards}
@@ -109,9 +109,9 @@ svg{display:block}
   #hud{height:calc(78px + env(safe-area-inset-top))}
   #awning{height:calc(82px + env(safe-area-inset-top))}
   .pill{top:calc(11px + env(safe-area-inset-top));height:40px}
-  #orders{height:174px;padding-top:34px}
-  #orders::before{top:28px}
-  #dayinfo{top:1px;font-size:18px}#dayinfo b{font-size:20px}
+  #orders{height:182px;padding-top:42px}
+  #orders::before{top:36px}
+  #dayinfo{top:7px;font-size:18px}#dayinfo b{font-size:20px}
   .ticket{height:134px}
 }
 
@@ -242,7 +242,7 @@ svg{display:block}
 .ticket .price,.ing .lab i,#served,.receipt .row.sub,.note{font-family:"Gothic A1","Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:800;letter-spacing:-.2px}
 .how{font-size:15px}
 @media (max-height:700px){
-  #orders{height:158px}.ticket{height:128px;padding-top:10px}
+  #orders{height:166px}.ticket{height:128px;padding-top:10px}
   .ing{height:62px}.ing .well svg{width:30px;height:30px}.ing .lab b{font-size:13px}
   #trash,#pack{height:48px}#tray{gap:9px}
 }
