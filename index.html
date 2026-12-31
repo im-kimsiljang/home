@@ -91,7 +91,7 @@
   .hero-philosophy { font-size: 15px; color: var(--primary); font-weight: 700; margin-top: 8px; }
 
   /* ── FEATURED (원가계산기 중심 카드) ── */
-  .featured { max-width: 860px; margin: 0 auto; padding: 0 24px 36px; }
+  .featured { max-width: 860px; margin: 0 auto; padding: 0 24px 20px; }
   .featured-card {
     display: flex; align-items: center; gap: 18px;
     text-decoration: none; color: inherit;
@@ -119,6 +119,9 @@
   .peek-note { font-size: 12px; color: var(--ink-mute); font-weight: 500; }
   .peek-btn { font-size: 14px; font-weight: 700; color: #fff; background: var(--primary); padding: 11px 24px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
   .peek-btn:hover { filter: brightness(1.08); }
+  /* 토스트 카드는 게임 색으로: 노란 버튼에 갈색 글자(게임 안 버튼과 같음), 올렸을 때 테두리는 주황 */
+  #play .featured-card:hover { border-color: #F58A3C; }
+  #play .peek-btn { background: #FFC83D; color: #3B2416; }
   .featured-name { flex-wrap: wrap; row-gap: 4px; }
   .featured-title { white-space: nowrap; }
   .featured-sub {
@@ -273,10 +276,9 @@
 </div>
 
 <div class="section" id="play">
-  <div class="section-label">잠깐 쉬어가기</div>
   <div class="featured-card featured-card--stack">
     <a class="featured-main" href="/toast/intro/">
-      <div class="featured-icon" style="background:none;"><img src="/toast/icon-192.png?v=5" alt="식빵" width="56" height="56" loading="lazy" style="width:100%;height:100%;border-radius:16px;"></div>
+      <div class="featured-icon" style="background:none;"><img src="/toast/icon-192.png?v=6" alt="펠리컨" width="56" height="56" loading="lazy" style="width:100%;height:100%;border-radius:16px;"></div>
       <div class="featured-body">
         <div class="featured-name"><span class="featured-title">토스트 가게 알바하기</span> <span class="badge badge-mobile">Mobile</span> <span class="badge badge-live">무료 게임</span></div>
         <div class="featured-desc">철판 앞 알바생이 되어 60초 동안 주문대로 토스트를 굽는 게임</div>

@@ -1,5 +1,5 @@
 // 인터넷이 되면 항상 새 파일, 끊기면 저장해 둔 파일
-const CACHE = 'toast-v6';
+const CACHE = 'toast-v7';
 const ASSETS = ['/toast/', '/toast/manifest.json', '/toast/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
