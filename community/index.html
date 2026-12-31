@@ -45,6 +45,7 @@
   }
   .lead{font-size:14px;color:#4a4a6a;margin:-8px 0 16px}
   footer{text-align:center;color:#6b7280;font-size:13px;padding:20px 16px 40px;line-height:1.9}
+  @media (max-width:720px){footer{padding-bottom:100px}} /* 맨 아래로 내렸을 때 글쓰기 버튼이 링크를 가리지 않게 */
   footer a{color:#4a4a6a;text-decoration:none}
   .footer-sep{margin:0 6px;color:#c5c9d6}
   #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(26,26,46,.92);color:#fff;font-size:14px;padding:11px 18px;border-radius:999px;
@@ -89,7 +90,7 @@ function ksjBack() {
   import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, OAuthProvider, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
   import { mountLogin } from '/common/login.js?v=6';
   import { mountAccountBar } from '/common/account-bar.js?v=1';
-  import { mountCommunity } from '/common/community.js?v=2';
+  import { mountCommunity } from '/common/community.js?v=3';
 
   let toastTimer;
   function toast(text) {
@@ -113,7 +114,7 @@ function ksjBack() {
   mountAccountBar(document.getElementById('ksjBar'), { auth: fbAuth, login: ksjLogin });
 
   // 홈은 전체 글. 주소에 ?tab=alba 처럼 붙이면 그 탭으로 연다 (서비스에서 넘어올 때)
-  const cm = mountCommunity(document.getElementById('cmBox'), { app: fbApp, auth: fbAuth, svc: 'all', login: ksjLogin, toast, fabBottom: 24 });
+  const cm = mountCommunity(document.getElementById('cmBox'), { app: fbApp, auth: fbAuth, svc: 'all', login: ksjLogin, toast, fabBottom: 24, width: 720 });
   const want = new URLSearchParams(location.search).get('tab');
   if (['cal', 'alba', 'price', 'free'].includes(want)) cm.setTab(want);
   cm.refresh();

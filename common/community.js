@@ -126,7 +126,7 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
   let tab = svc === 'all' || !SVCS[svc] ? 'all' : svc;      // 지금 보는 범위
   let posts = [], loaded = false;    // 불러온 글 (걸러내기 전), 한 번이라도 받아 왔는지
   let open = new Set();
-  let notices = [], noticesOpen = false;
+  let notices = [];
   let my = { blocked: [], agreedAt: 0, nick: '' }, myUid = null, shared = null;
   let editId = null, writeCat = 'question', writeSvc = 'free';
   let F = null, db = null;
@@ -212,13 +212,12 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
       const snap = await F.getDoc(F.doc(db, 'settings', 'notices'));
       notices = (snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : []).filter((n) => n && n.published);
     } catch (_) { notices = []; }
-    const show = noticesOpen ? notices : notices.slice(0, 1);
-    box.innerHTML = show.map((n) => `
+    box.innerHTML = notices.map((n) => `
       <div class="ksjc-notice" data-act="notice">
         <div class="ksjc-notice-top"><span class="ksjc-notice-badge">공지</span><span>${esc(n.date || '')}</span></div>
         <div class="ksjc-notice-title">${esc(n.title || '')}</div>
         <div class="ksjc-notice-body" hidden>${esc(n.content || '')}</div>
-      </div>`).join('') + (notices.length > 1 && !noticesOpen ? `<button type="button" class="ksjc-more" data-act="notices">지난 소식 ${notices.length - 1}개 더보기</button>` : '');
+      </div>`).join('');
   }
 
   // ── 글 목록 ──
@@ -413,7 +412,6 @@ export function mountCommunity(el, { app, auth, svc = 'all', login, toast = (m) 
     if (t.parentElement && t.parentElement.dataset.pick) return pick(t.parentElement.dataset.pick, t.dataset.v);
     const act = t.dataset.act;
     if (act === 'notice') { const b = t.querySelector('.ksjc-notice-body'); if (b) b.hidden = !b.hidden; return; }
-    if (act === 'notices') { noticesOpen = true; return loadNotices(); }
     if (act === 'unblock') return unblock();
     const row = t.closest('.ksjc-post'), p = row && posts.find((x) => x.id === row.dataset.id);
     if (!p) return;
