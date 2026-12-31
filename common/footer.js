@@ -15,6 +15,7 @@
     { id: 'cal',   name: '원가계산기',      url: 'https://www.kimsiljang.com/cal/intro' },
     { id: 'price', name: '식자재 가격알림', url: 'https://www.kimsiljang.com/price/intro' },
     { id: 'alba',  name: '알바관리',        url: 'https://www.kimsiljang.com/alba/intro' },
+    { id: 'toast', name: '토스트 알바 게임', url: 'https://www.kimsiljang.com/toast/intro/' },
     { id: 'community', name: '커뮤니티', url: 'https://www.kimsiljang.com/community/' },
     { id: 'home',  name: '김실장 홈',        url: 'https://www.kimsiljang.com/' }
   ];
@@ -37,8 +38,8 @@
       for (var j = 0; j < SERVICES.length; j++) {
         var s = SERVICES[j];
         if (s.id === current) continue;
-        if (sep && (n > 0 || lead)) html += ' <span class="footer-sep">' + esc(sep) + '</span> ';
-        html += '<a href="' + esc(s.url) + '">' + esc(s.name) + '</a>';
+        if (sep && (n > 0 || lead)) html += (n > 0 ? '&nbsp;' : ' ') + '<span class="footer-sep">' + esc(sep) + '</span> ';
+        html += '<a style="white-space:nowrap" href="' + esc(s.url) + '">' + esc(s.name) + '</a>';
         n++;
       }
       el.innerHTML = html;
