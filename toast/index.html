@@ -586,7 +586,8 @@ var SND=(function(){
     var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
     try{
       if(!cx){
-        cx=new A();out=cx.createGain();out.gain.value=.55;out.connect(cx.destination);
+        cx=new A();out=cx.createGain();out.gain.value=2.6; /* 폰 스피커에서도 잘 들리게 크게, 겹쳐도 찢어지지 않게 눌러 준다 */
+        var lim=cx.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=6;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.12;out.connect(lim);lim.connect(cx.destination);
         nz=cx.createBuffer(1,cx.sampleRate,cx.sampleRate);var d=nz.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
         var s=cx.createBufferSource(),f=cx.createBiquadFilter();s.buffer=nz;s.loop=true;f.type='bandpass';f.frequency.value=4200;f.Q.value=.7;
         siz=cx.createGain();siz.gain.value=0;s.connect(f);f.connect(siz);siz.connect(out);s.start();
@@ -606,11 +607,11 @@ var SND=(function(){
     b.buffer=nz;l.type='bandpass';l.frequency.value=f;l.Q.value=q||1;env(g,s,len,vol);b.connect(l);l.connect(g);g.connect(out);b.start(s,Math.random()*.4);b.stop(s+len+.02);
   }
   var K={
-    add:function(){tone(260,0,.07,.35,'sine',170);hiss(1100,0,.04,.25)},
-    sauce:function(){hiss(2600,0,.16,.35,2)},
+    add:function(){tone(880,0,.08,.3,'triangle',520);hiss(1800,0,.05,.4)},
+    sauce:function(){hiss(2600,0,.18,.6,2)},
     ding:function(){tone(1568,0,.22,.16)},
-    pack:function(n){var u=Math.pow(2,Math.min(n-1,9)/12);hiss(1900,0,.07,.8);tone(200,0,.07,.4,'sine',120);tone(1047*u,.09,.16,.25);tone(1397*u,.17,.3,.25)},
-    no:function(){tone(300,0,.12,.25,'triangle',240);tone(240,.13,.16,.25,'triangle',190)},
+    pack:function(n){var u=Math.pow(2,Math.min(n-1,9)/12);hiss(1900,0,.07,.8);tone(420,0,.08,.35,'triangle',260);tone(1047*u,.09,.16,.25);tone(1397*u,.17,.3,.25)},
+    no:function(){tone(520,0,.12,.3,'triangle',420);tone(400,.13,.18,.3,'triangle',310)},
     burn:function(){hiss(700,0,.5,.5);tone(220,0,.35,.2,'triangle',120)},
     bye:function(){tone(520,0,.14,.18,'triangle',440);tone(392,.15,.2,.18,'triangle',330)},
     come:function(){tone(988,0,.14,.12);tone(1319,.1,.24,.12)},
@@ -641,7 +642,7 @@ var SND=(function(){
     draw();
   }
   [].forEach.call(document.querySelectorAll('.snd'),function(b){b.addEventListener('click',toggle)});
-  document.addEventListener('pointerdown',wake);document.addEventListener('click',wake);
+  document.addEventListener('pointerdown',wake);document.addEventListener('touchend',wake);document.addEventListener('click',wake);
   document.addEventListener('visibilitychange',function(){if(document.hidden){if(cx)cx.suspend()}else wake()});
   draw();
   return {play:play,sizzle:sizzle,buzz:buzz};
@@ -872,7 +873,7 @@ function frame(now){
   }
   /* 굽기 */
   if(S.stack.length){
-    S.cook+=dt;SND.sizzle(S.burnt?.05:.05+.09*Math.min(1,S.cook/READY));
+    S.cook+=dt;SND.sizzle(S.burnt?.03:.03+.05*Math.min(1,S.cook/READY));
     if(S.closed&&!S.ding&&S.cook>=READY&&!S.burnt){S.ding=true;SND.play('ding')} /* 덮었고 다 익었으면 띵! */
     if(!S.burnt&&S.cook>=BURN){S.burnt=true;S.nBurn++;S.combo=0;$('stack').classList.add('burnt');say('앗, 탔어요!','bad');SND.play('burn');SND.buzz('bad',[40,50,40])}
   }
