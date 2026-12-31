@@ -671,14 +671,14 @@ function twist(menu,C){
   if(C.sauceFirst)o.push({tag:'소스 먼저',ord:'first'});
   return o[Math.floor(Math.random()*o.length)];
 }
-/* 손님: 여학생이 제일 자주(다른 사람의 두 배쯤) 온다. 동물은 일곱에 한 번쯤, 산신령·도깨비는 아주 가끔. 시험용: ?pet=girl */
+/* 손님: 여학생이 제일 자주(다른 사람의 두 배쯤) 온다. 동물은 열일곱에 한 번쯤, 산신령·도깨비는 아주 가끔. 시험용: ?pet=girl */
 var PEOPLE=['girl','boy','univ','worker','ajumma','grandma','baby','boss','clown'],ANIMALS=['cat','dog','pelican'],LASTP='';
 function pet(){
   var f=qs.get('pet');if(f)return f;
   var r=Math.random(),k;
-  if(r<.15)return ANIMALS[Math.floor(r/.05)];
-  if(r<.19)return 'sage';
-  if(r<.23)return 'goblin';
+  if(r<.06)return ANIMALS[Math.floor(r/.02)];
+  if(r<.10)return 'sage';
+  if(r<.14)return 'goblin';
   do{k=PEOPLE[Math.max(0,Math.floor(Math.random()*(PEOPLE.length+1.4)-1.4))]}while(k===LASTP);
   LASTP=k;return k;
 }
